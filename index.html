@@ -112,6 +112,41 @@ h2{border-left:5px solid var(--gold);padding-left:10px}
 body{background-image:linear-gradient(to bottom,#fbf7ec 0,transparent 240px)}
 button.primary{box-shadow:0 2px 0 var(--gold-deep)}
 button.primary:active{box-shadow:none}
+
+/* ===== Theme: deep green page, cream cards, gold accents (from the logo) ===== */
+:root, :root[data-theme] {
+  --bg:#17463a; --ink:#f7f1e1; --muted:#cfdcd4; --line:#d9cfb4; --accent:#E4AE51; --accent-ink:#17302a;
+  --bad:#b3261e; --good:#1f6f3a; --card:#fbf7ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#17463a; --ink:#f7f1e1; --muted:#cfdcd4; --line:#d9cfb4; --accent:#E4AE51; --accent-ink:#17302a; --card:#fbf7ec; }
+}
+body { background:
+  radial-gradient(ellipse at 50% -10%, #22594b 0, transparent 60%), var(--bg); color:var(--ink); }
+/* Cards are cream, so their text stays dark and easy to read */
+.panel, .panel label, .panel p, .panel td, .panel th, .panel h2, .panel strong, .panel span, .panel div { color:#17302a; }
+.panel .muted, .panel p.muted { color:#4d5f58; }
+.panel label { color:#17302a; }
+.wrap { background:var(--card); color:#17302a; border-radius:6px; }
+.wrap td, .wrap th { color:#17302a; }
+input, select, textarea { background:#fffdf6; color:#17302a; border:1px solid #bfb497; }
+button { background:#fffdf6; color:#17302a; border:1px solid #bfb497; }
+button.primary { background:var(--accent); color:#17302a; border-color:var(--accent); }
+button.danger { color:#b3261e; border-color:#b3261e; }
+h2 { color:var(--ink); }
+main > h1, main > p.muted { color:var(--ink); }
+.muted { color:var(--muted); }
+.side button { background:transparent; color:var(--ink); border:1px solid transparent; }
+.side button[aria-current="true"] { background:#0f3a30; color:#f7f1e1; border-color:transparent; box-shadow:inset 4px 0 0 var(--gold); }
+.side button:hover { background:rgba(247,241,225,.10); }
+/* Watermark: cream-coloured behind the content, so the logo reads on green */
+body::before { opacity:.16; }
+/* Printed pages are always black on white */
+@media print {
+  body, body::before, .panel, .wrap { background:#fff !important; color:#000 !important; }
+  body::before { opacity:.10 !important; }
+  .panel, .panel *, .wrap, .wrap * { color:#000 !important; }
+}
 </style>
 </head>
 <body>
