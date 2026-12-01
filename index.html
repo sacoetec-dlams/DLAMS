@@ -2204,20 +2204,24 @@ async function admCourses(m) {
     <p id="ac2-m2" role="status"></p></div>
     ${admFilterPanel()}
     <h2>Allocate lecturers to courses</h2>
-    ${(alloc.data || []).length ? groupCourses(alloc.data).map(c => {
-      const linked = c.lecturer_name && c.lecturer_name !== "Unconfirmed";
-      return `<div style="padding:8px 0;border-top:1px solid var(--line)"><strong>${esc(c.course_code)}</strong> ${esc(c.course_title)}
-        ${linked ? `<button class="icon" aria-label="Edit course" title="Edit" onclick="admEdit('${c.course_id}')">&#9998;</button>` : ""}
-        <div class="muted">${c.taken ? "Taken by: " + c.taken.map(esc).join(", ") : esc(c.class_label || "")} &middot; hosted by ${esc(c.host_dept || "")}</div>
-        ${linked ? `<div>Lecturer: <strong>${esc(c.lecturer_name)}</strong></div>`
-          : `<div class="actions"><select id="al-${c.course_id}"><option value="">Choose a lecturer</option>${staffOpts}</select>
-             <button onclick="admAllocate('${c.course_id}')">Allocate</button></div>`}
-        <div id="ed-${c.course_id}"></div><span id="alm-${c.course_id}" class="muted"></span></div>`;
-    }).join("") : `<p class="muted">No courses to allocate yet.</p>`}
+    <div class="panel"><div class="fields">
+      <div><label for="al-s">School</label><select id="al-s" onchange="allocDepts();allocCourses()"><option value="">All schools</option>${A.schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div>
+      <div><label for="al-dp">Department</label><select id="al-dp" onchange="allocCourses()"><option value="">All departments</option></select></div>
+      <div><label for="al-lv">Level</label><select id="al-lv" onchange="allocCourses()"><option value="">All levels</option><option value="200">200 Level</option><option value="300">300 Level</option><option value="400">400 Level</option></select></div>
+      <div><label for="al-md">Study mode</label><select id="al-md" onchange="allocCourses()"><option value="">All</option><option value="degree">Degree</option></select></div>
+      <div class="wide"><label for="al-course">Course that needs a lecturer</label><select id="al-course" onchange="allocCourseChosen()"><option value="">Choose the filters above first</option></select></div>
+      <div><label for="al-ld">Lecturer's department</label><select id="al-ld" onchange="allocLecturers()" disabled><option value="">Choose a course first</option></select></div>
+      <div><label for="al-lec">Lecturer</label><select id="al-lec"><option value="">Choose a course first</option></select></div>
+    </div>
+    <p class="muted" id="al-note"></p>
+    <label class="check"><input type="checkbox" id="al-inv" onchange="allocInviteToggle()"> Invite a lecturer from another school or department</label>
+    <div class="actions"><button class="primary" onclick="allocSubmit()">Allocate</button></div>
+    <p id="al-m" role="status"></p></div>
     <h2>Course catalogue</h2>
     ${(cat.data || []).length ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Owning department</th><th>Type</th></tr>${cat.data.map(c =>
       `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${esc(c.owner_dept || "")}</td><td>${c.is_general ? "General" : "Departmental"}</td></tr>`).join("")}</table></div>`
       : `<p class="muted">The catalogue is empty.</p>`}`;
+  allocDepts(); allocCourses();
 }
 
 function admStudents(m) {
@@ -3403,6 +3407,72 @@ async function pastCountersign(id, approve) {
   const r = await sb.rpc("countersign_past_lecture", { p_request: id, p_approve: approve });
   flashMsg(r.error ? r.error.message : r.data, 8000);
   loadPastLectures();
+}
+
+/* Allocating lecturers: filter, choose the course, then the lecturer (invited ones record their school and department) */
+const ALLOC = { courses: [], depts: [], lecturers: [] };
+function allocDepts() {
+  const sid = $("al-s").value;
+  $("al-dp").innerHTML = `<option value="">All departments</option>` + (window._adm.depts || []).filter(d => !sid || d.school_id === sid)
+    .map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("");
+}
+async function allocCourses() {
+  const lvl = $("al-lv").value ? +$("al-lv").value : null, mode = $("al-md").value || null;
+  const r = await sb.rpc("allocation_courses", { p_school: $("al-s").value || null, p_dept: $("al-dp").value || null, p_level: lvl, p_mode: mode });
+  ALLOC.courses = r.data || [];
+  $("al-course").innerHTML = r.error ? `<option value="">${esc(r.error.message)}</option>`
+    : ALLOC.courses.length ? `<option value="">Choose a course</option>` + ALLOC.courses.map(c =>
+      `<option value="${c.course_id}">${esc(c.course_code)} ${esc(c.course_title)} (${esc(c.host_dept)}, ${c.level} Level)</option>`).join("")
+    : `<option value="">No courses waiting for a lecturer for these choices</option>`;
+  allocCourseChosen();
+}
+async function allocCourseChosen() {
+  const c = ALLOC.courses.find(x => x.course_id === $("al-course").value);
+  const ld = $("al-ld");
+  if (!c) { ld.innerHTML = `<option value="">Choose a course first</option>`; ld.disabled = true; $("al-lec").innerHTML = `<option value="">Choose a course first</option>`; $("al-note").textContent = ""; return; }
+  $("al-note").textContent = c.is_general
+    ? "General course: any lecturer can be invited. Choose the lecturer's school and department."
+    : "Lecturers of " + c.host_dept + " are listed. To use someone from another department, tick the invitation box.";
+  $("al-inv").checked = false;
+  const depts = window._adm.depts || [];
+  ld.innerHTML = depts.map(d => `<option value="${d.id}" ${d.id === c.host_dept_id ? "selected" : ""}>${esc(schoolOf(d))} - ${esc(d.name)}</option>`).join("");
+  ld.disabled = !c.is_general;
+  allocLecturers();
+}
+function allocInviteToggle() {
+  const c = ALLOC.courses.find(x => x.course_id === $("al-course").value); if (!c) return;
+  const on = $("al-inv").checked;
+  const ld = $("al-ld");
+  ld.disabled = !on && !c.is_general;
+  if (!on && !c.is_general) ld.value = c.host_dept_id;
+  allocLecturers();
+}
+async function allocLecturers() {
+  const c = ALLOC.courses.find(x => x.course_id === $("al-course").value), sel = $("al-lec");
+  if (!c) return;
+  const did = $("al-ld").value || c.host_dept_id;
+  const r = await sb.rpc("lecturers_of_department", { p_dept: did });
+  sel.innerHTML = r.error ? `<option value="">${esc(r.error.message)}</option>`
+    : (r.data && r.data.length) ? `<option value="">Choose a lecturer</option>` + r.data.map(x =>
+      `<option value="${esc(x.login_id)}">${esc(x.full_name)} (${esc(x.login_id)}) - ${esc(x.school_name)}, ${esc(x.dept_name)}</option>`).join("")
+    : `<option value="">No lecturer in this department yet. Add one from Staff first</option>`;
+}
+async function allocSubmit() {
+  const c = ALLOC.courses.find(x => x.course_id === $("al-course").value);
+  const out = $("al-m");
+  if (!c) { out.className = "err"; out.textContent = "Choose a course first."; return; }
+  const login = $("al-lec").value;
+  if (!login) { out.className = "err"; out.textContent = "Choose a lecturer first."; return; }
+  const ldName = $("al-ld").selectedOptions[0] ? $("al-ld").selectedOptions[0].textContent : "";
+  const invited = $("al-ld").value && $("al-ld").value !== c.host_dept_id;
+  let hidden = $("al-" + c.course_id);
+  if (!hidden) { hidden = document.createElement("select"); hidden.id = "al-" + c.course_id; hidden.hidden = true; document.body.appendChild(hidden); }
+  hidden.innerHTML = `<option value="${esc(login)}" selected>${esc(login)}</option>`;
+  const r = await sb.rpc("allocate_course", { p_course: c.course_id, p_login: login });
+  if (r.error) { out.className = "err"; out.textContent = r.error.message; return; }
+  out.className = "ok";
+  out.textContent = r.data + (invited ? " Invited from " + ldName + "." : "");
+  allocCourses();
 }
 
 /* ---------- Start ---------- */
