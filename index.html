@@ -3,12 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  /* Shows the first few script errors on screen, so a failing button explains itself */
+  var __dlamsErrors = 0;
+  window.addEventListener("error", function (e) {
+    __dlamsErrors++;
+    if (__dlamsErrors <= 3) alert("DLAMS error: " + e.message + (e.lineno ? " (line " + e.lineno + ")" : ""));
+  });
+</script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6f5c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DLAMS">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1000 800%22 role=%22img%22 aria-labelledby=%22title desc%22%3E %3Ctitle id=%22title%22%3EDLAMS logo%3C/title%3E %3Cdesc id=%22desc%22%3EThree students seated in a lecture classroom above the DLAMS name and its full title.%3C/desc%3E %3Cdefs%3E %3CclipPath id=%22classroom-clip%22%3E %3Ccircle cx=%22500%22 cy=%22248%22 r=%22188%22 /%3E %3C/clipPath%3E %3C/defs%3E %3Ccircle cx=%22500%22 cy=%22248%22 r=%22205%22 fill=%22%23F0F8F6%22 stroke=%22%23087E76%22 stroke-width=%2214%22 /%3E %3Cg clip-path=%22url(%23classroom-clip)%22%3E %3Crect x=%22315%22 y=%2291%22 width=%22370%22 height=%22222%22 rx=%2222%22 fill=%22%23FFFFFF%22 stroke=%22%23153B50%22 stroke-width=%2212%22 /%3E %3Cpath d=%22M354 130h104%22 stroke=%22%23D8E8E5%22 stroke-width=%2210%22 stroke-linecap=%22round%22 /%3E %3Cpath d=%22M354 153h70%22 stroke=%22%23D8E8E5%22 stroke-width=%228%22 stroke-linecap=%22round%22 /%3E %3Ccircle cx=%22628%22 cy=%22133%22 r=%227%22 fill=%22%23E4AE51%22 /%3E %3Cpath d=%22M333 356c0-52 27-83 68-83s68 31 68 83v20H333z%22 fill=%22%23E4AE51%22 /%3E %3Cpath d=%22M432 356c0-70 26-105 68-105s68 35 68 105v20H432z%22 fill=%22%23087E76%22 /%3E %3Cpath d=%22M531 356c0-52 27-83 68-83s68 31 68 83v20H531z%22 fill=%22%23426A8A%22 /%3E %3Ccircle cx=%22401%22 cy=%22238%22 r=%2238%22 fill=%22%23C97F52%22 /%3E %3Ccircle cx=%22500%22 cy=%22220%22 r=%2241%22 fill=%22%23E8B98D%22 /%3E %3Ccircle cx=%22599%22 cy=%22238%22 r=%2238%22 fill=%22%238F573F%22 /%3E %3Cpath d=%22M364 231c2-28 17-45 39-45 21 0 35 15 37 38-12-9-24-14-37-14-15 0-27 7-39 21z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M460 217c2-29 18-46 41-46 24 0 39 18 40 45-13-11-27-16-41-16-15 0-27 6-40 17z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M562 231c2-28 17-45 39-45 21 0 35 15 37 38-12-9-24-14-37-14-15 0-27 7-39 21z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M300 351h400c11 0 19 8 19 18v10H281v-10c0-10 8-18 19-18z%22 fill=%22%23153B50%22 /%3E %3Cpath d=%22M330 379h340l-20 55H350z%22 fill=%22%23D49B43%22 /%3E %3Cpath d=%22M370 434v29M630 434v29%22 stroke=%22%23153B50%22 stroke-width=%2213%22 stroke-linecap=%22round%22 /%3E %3Cpath d=%22M454 346c17-8 33-8 46 0 13-8 29-8 46 0v27c-17-8-33-8-46 0-13-8-29-8-46 0z%22 fill=%22%23FFFFFF%22 stroke=%22%23087E76%22 stroke-width=%225%22 stroke-linejoin=%22round%22 /%3E %3Cpath d=%22M500 347v26%22 stroke=%22%23087E76%22 stroke-width=%224%22 /%3E %3C/g%3E %3Ctext x=%22500%22 y=%22560%22 text-anchor=%22middle%22 fill=%22%23153B50%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2288%22 font-weight=%22800%22 letter-spacing=%228%22%3EDLAMS%3C/text%3E %3Cpath d=%22M356 588h288%22 stroke=%22%23D49B43%22 stroke-width=%226%22 stroke-linecap=%22round%22 /%3E %3Ctext x=%22500%22 y=%22632%22 text-anchor=%22middle%22 fill=%22%23315368%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2223%22 font-weight=%22700%22 letter-spacing=%221.3%22%3EDIGITAL LECTURE ATTENDANCE%3C/text%3E %3Ctext x=%22500%22 y=%22666%22 text-anchor=%22middle%22 fill=%22%23315368%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2223%22 font-weight=%22700%22 letter-spacing=%221.3%22%3EMANAGEMENT SYSTEM%3C/text%3E %3C/svg%3E">
 <title>DLAMS</title>
 <style>
   :root { --bg:#f4f6f8; --ink:#1b2430; --muted:#5b6675; --line:#d3dae3; --accent:#1f6f5c; --accent-ink:#fff; --bad:#b3261e; --good:#1f6f3a; --card:#fff; }
@@ -91,6 +100,9 @@
   @media (max-width: 700px) { main { padding: 18px 14px 84px; } }
   body.no-classcode .classcode { display: none !important; }
   .tsearch { width: 100%; margin: 6px 0 10px; }
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.12;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1000 800%22 role=%22img%22 aria-labelledby=%22title desc%22%3E %3Ctitle id=%22title%22%3EDLAMS logo%3C/title%3E %3Cdesc id=%22desc%22%3EThree students seated in a lecture classroom above the DLAMS name and its full title.%3C/desc%3E %3Cdefs%3E %3CclipPath id=%22classroom-clip%22%3E %3Ccircle cx=%22500%22 cy=%22248%22 r=%22188%22 /%3E %3C/clipPath%3E %3C/defs%3E %3Ccircle cx=%22500%22 cy=%22248%22 r=%22205%22 fill=%22%23F0F8F6%22 stroke=%22%23087E76%22 stroke-width=%2214%22 /%3E %3Cg clip-path=%22url(%23classroom-clip)%22%3E %3Crect x=%22315%22 y=%2291%22 width=%22370%22 height=%22222%22 rx=%2222%22 fill=%22%23FFFFFF%22 stroke=%22%23153B50%22 stroke-width=%2212%22 /%3E %3Cpath d=%22M354 130h104%22 stroke=%22%23D8E8E5%22 stroke-width=%2210%22 stroke-linecap=%22round%22 /%3E %3Cpath d=%22M354 153h70%22 stroke=%22%23D8E8E5%22 stroke-width=%228%22 stroke-linecap=%22round%22 /%3E %3Ccircle cx=%22628%22 cy=%22133%22 r=%227%22 fill=%22%23E4AE51%22 /%3E %3Cpath d=%22M333 356c0-52 27-83 68-83s68 31 68 83v20H333z%22 fill=%22%23E4AE51%22 /%3E %3Cpath d=%22M432 356c0-70 26-105 68-105s68 35 68 105v20H432z%22 fill=%22%23087E76%22 /%3E %3Cpath d=%22M531 356c0-52 27-83 68-83s68 31 68 83v20H531z%22 fill=%22%23426A8A%22 /%3E %3Ccircle cx=%22401%22 cy=%22238%22 r=%2238%22 fill=%22%23C97F52%22 /%3E %3Ccircle cx=%22500%22 cy=%22220%22 r=%2241%22 fill=%22%23E8B98D%22 /%3E %3Ccircle cx=%22599%22 cy=%22238%22 r=%2238%22 fill=%22%238F573F%22 /%3E %3Cpath d=%22M364 231c2-28 17-45 39-45 21 0 35 15 37 38-12-9-24-14-37-14-15 0-27 7-39 21z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M460 217c2-29 18-46 41-46 24 0 39 18 40 45-13-11-27-16-41-16-15 0-27 6-40 17z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M562 231c2-28 17-45 39-45 21 0 35 15 37 38-12-9-24-14-37-14-15 0-27 7-39 21z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M300 351h400c11 0 19 8 19 18v10H281v-10c0-10 8-18 19-18z%22 fill=%22%23153B50%22 /%3E %3Cpath d=%22M330 379h340l-20 55H350z%22 fill=%22%23D49B43%22 /%3E %3Cpath d=%22M370 434v29M630 434v29%22 stroke=%22%23153B50%22 stroke-width=%2213%22 stroke-linecap=%22round%22 /%3E %3Cpath d=%22M454 346c17-8 33-8 46 0 13-8 29-8 46 0v27c-17-8-33-8-46 0-13-8-29-8-46 0z%22 fill=%22%23FFFFFF%22 stroke=%22%23087E76%22 stroke-width=%225%22 stroke-linejoin=%22round%22 /%3E %3Cpath d=%22M500 347v26%22 stroke=%22%23087E76%22 stroke-width=%224%22 /%3E %3C/g%3E %3Ctext x=%22500%22 y=%22560%22 text-anchor=%22middle%22 fill=%22%23153B50%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2288%22 font-weight=%22800%22 letter-spacing=%228%22%3EDLAMS%3C/text%3E %3Cpath d=%22M356 588h288%22 stroke=%22%23D49B43%22 stroke-width=%226%22 stroke-linecap=%22round%22 /%3E %3Ctext x=%22500%22 y=%22632%22 text-anchor=%22middle%22 fill=%22%23315368%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2223%22 font-weight=%22700%22 letter-spacing=%221.3%22%3EDIGITAL LECTURE ATTENDANCE%3C/text%3E %3Ctext x=%22500%22 y=%22666%22 text-anchor=%22middle%22 fill=%22%23315368%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2223%22 font-weight=%22700%22 letter-spacing=%221.3%22%3EMANAGEMENT SYSTEM%3C/text%3E %3C/svg%3E") center 45%/min(62vw,520px) no-repeat}#app,main,header,.wrap{position:relative;z-index:1}@media print{body::before{opacity:.12}.noprint{display:none!important}}
+button:active{transform:scale(.97);filter:brightness(.92)}
+button.busy{opacity:.55;cursor:wait}
 </style>
 </head>
 <body>
@@ -256,7 +268,7 @@ async function renderStudent() {
     <details style="margin-top:16px"><summary>Delete my account</summary>
       <p class="muted">This permanently removes your account and details. It is not possible once you have attendance records.</p>
       <button onclick="deleteAccount()">Delete my account</button><p id="dmsg" role="status"></p></details>`;
-  $("view").innerHTML = html + (p.status === "active" ? '<h2>My activity</h2><div id="myact"></div><div id="coord"></div><h2>Announcements</h2><div id="annc"></div><h2>Lecturers\' timetable</h2><div id="stt"></div>' : "");
+  $("view").innerHTML = html + (p.status === "active" ? '<div id="coord"></div><h2>Announcements</h2><div id="annc"></div><h2>Lecturers\' timetable</h2><div id="stt"></div>' : "");
   if (p.status === "active") { loadMyAttendance(); loadAnnouncements(); loadStudentTimetable(); loadCoordinatorPanel(); loadPhoneStatus(); loadMyActivity(); }
 }
 
@@ -324,41 +336,22 @@ function renderHoc() {
       <section id="sec-attendance"><h2 style="margin-top:8px">Attendance sessions</h2>
         ${main ? `<div id="screate"></div>` : ""}<p id="gmsg" role="status"></p><div id="slist"></div></section>
       <section id="sec-students"><div id="addstu"></div><div id="sedit"></div><div id="pend"></div><div id="cls"></div><div id="xtra"></div><div id="dept"></div></section>
-      <section id="sec-courses">${main ? `<h2 style="margin-top:8px">Add courses</h2>
-        <div class="panel">
-          <label for="cat">Type of course</label>
-      <select id="cat" onchange="catChanged()"><option value="dep">Departmental course</option><option value="gen">General course</option></select>
-      <div id="genbox" hidden>
-        <p class="muted">General courses are hosted by one school and department. The administrator sets which departments host them.</p>
-        <div class="fields">
-          <div><label for="gsch">Hosting school</label><select id="gsch" onchange="genSchool()"></select></div>
-          <div><label for="gdep">Hosting department</label><select id="gdep" onchange="genDeptCheck()"></select></div>
-        </div>
-        <p id="genhint" class="muted" role="status"></p>
-      </div>
-      <label for="mode">Study mode</label>
-          <select id="mode" onchange="mode=this.value">
-            ${Object.entries(MODES).map(([k, v]) => `<option value="${k}" ${k === mode ? "selected" : ""}>${v}</option>`).join("")}
-          </select>
-          <div id="lines"></div>
-          <div class="actions"><button onclick="addLine()">+ Add another course</button>
-            <button class="primary" id="save" onclick="saveLines()">Save courses</button></div>
-          <p id="msg" role="status"></p>
-        </div>` : ""}
-        <div id="editbox"></div><h2>Courses in your class</h2><div id="saved"></div></section>
+      <section id="sec-courses">${main ? `<h2 style="margin-top:8px">Courses you can add</h2><p class="muted">The courses of your department at your level. To use a course from another department, use Request a borrowed course below.</p><div class="panel" id="hocadd"></div>` : ""}
+        <h2>Request a borrowed course</h2><div id="borrowbox"></div>
+        <h2>Courses in your class</h2><div id="editbox"></div><div id="saved"></div></section>
       <section id="sec-assistants"><div id="asst"></div></section>
-      <section id="sec-records"><div id="rec"></div><div id="late"></div><div id="trendbox"></div><div id="fedit"></div><div id="prt"></div></section>
+      <section id="sec-records"><div id="rec"></div><div id="late"></div><div id="sec-offline"></div><div id="trendbox"></div><div id="fedit"></div><div id="prt"></div></section>
       <section id="sec-admin"><div id="adm"></div></section>
       <section id="sec-inbox"><div id="inb"></div></section>
     </div></div>`;
   sec(curSec);
-  if (main) drawLines();
-  loadSaved(); loadPending(); startSessions(); loadRecords(); loadAddStudent(); loadPhoneRequests();
+  loadSaved(); loadPending(); startSessions(); loadRecords(); loadAddStudent(); loadPhoneRequests(); loadBorrow(); loadHocAddList();
   if (isAdmin()) loadInboxCount();
   if (curSec === "admin") loadAdmin();
 }
 
 function drawLines() {
+  if (!$("lines")) return;
   $("lines").innerHTML = lines.map((l, i) => `
     <div class="line"><div class="no">${i + 1}</div>
       <div class="fields">
@@ -471,10 +464,10 @@ async function removeCourse(id) {
 async function renderRegister(msg) {
   const [sc, dp, se] = await Promise.all([
     sb.from("schools").select("id,name").order("name"),
-    sb.from("departments").select("id,name,school_id").not("school_id", "is", null).order("name"),
+    sb.rpc("signup_departments"),
     sb.from("academic_sessions").select("label").order("label", { ascending: false })]);
   const R = window._reg = { schools: sc.data || [], depts: dp.data || [], sessions: (se.data || []).map(x => x.label), sel: {} };
-  R.sel.school = (R.schools[0] || {}).id || ""; R.sel.sess = R.sessions[0] || ""; R.sel.level = 100; R.sel.sem = "first";
+  R.sel.school = (R.schools[0] || {}).id || ""; R.sel.sess = R.sessions[0] || ""; R.sel.level = 200; R.sel.sem = "first";
   show(`<h1>Register</h1>
     <p class="muted">Create your DLAMS account. Your HOC/CG will approve it. Choose your school, department, session, level and semester.</p>
     <form class="panel" style="margin-top:20px" onsubmit="doRegister(event)">
@@ -530,6 +523,9 @@ async function loadRegProgrammes() {
   el.innerHTML = list.length ? list.map(n => `<option value="${esc(n)}" ${n === S.prog ? "selected" : ""}>${esc(n)}</option>`).join("")
     : `<option value="">No programme listed for this department</option>`;
   el.disabled = !list.length;
+  const lab = document.querySelector('label[for="rprog"]');
+  if (lab) lab.style.display = list.length ? "" : "none";
+  el.style.display = list.length ? "" : "none";
 }
 
 async function doRegister(e) {
@@ -721,7 +717,9 @@ async function loadAsst() {
   window._assts = ass.map(a => ({ id: a.profile_id, name: ((people || []).find(pp => pp.id === a.profile_id) || {}).full_name || "Assistant" }));
   const choices = people.filter(p => p.status === "active" && !taken.has(p.id));
   const nm = id => { const p = people.find(x => x.id === id); return p ? esc(p.full_name) + " (" + esc(p.hoc_cg_id) + ")" : "Assistant"; };
-  $("asst").innerHTML = `<h2>Assistants (${ass.length} of 5)</h2>` + (ass.length
+  const lim = await sb.rpc("get_messaging_settings");
+  const maxA = ((lim.data || []).find(x => x.setting === "max_assistants") || {}).value || 2;
+  $("asst").innerHTML = `<h2>Assistants (${ass.length} of ${maxA})</h2>` + (ass.length
     ? `<div class="panel wrap"><table>${ass.map(a => `<tr><td>${nm(a.profile_id)}</td><td style="text-align:right"><button onclick="removeAssistant('${a.profile_id}')">Remove</button></td></tr>`).join("")}</table></div>`
     : `<p class="panel">You have no assistants yet.</p>`)
     + (ass.length >= 5 ? `<p class="muted">You have 5 assistants. Remove one to add another.</p>`
@@ -784,7 +782,7 @@ async function printSheet() {
   if (re) { m.className = "err"; m.textContent = re.message; return; }
   const bySerial = (a, b) => cmpNo(a.login_id, b.login_id);
   const studs = (ro || []).filter(r => r.kind === "core").sort(bySerial), extras = (ro || []).filter(r => r.kind !== "core").sort(bySerial);
-  const cols = Math.max(10, lect.length), aw = (34 / cols).toFixed(2), cl = me.cls;
+  const cols = Math.max(1, lect.length), aw = (34 / cols).toFixed(2), cl = me.cls;
   const head = `<thead><tr><th rowspan="2" style="width:4%">S/N</th><th rowspan="2" style="width:21%">NAME</th><th rowspan="2" style="width:11%">MATRIC NO</th>
     <th colspan="${cols}">ATTENDANCE</th><th colspan="3">C.A</th><th rowspan="2" style="width:4.5%">TOTAL C.A</th><th rowspan="2" style="width:4.5%">EXAM</th><th rowspan="2">REMARK</th></tr>
     <tr>${Array.from({ length: cols }, (_, i) => `<th style="width:${aw}%">${ord(i + 1)}</th>`).join("")}<th style="width:3%">1ST</th><th style="width:3%">2ND</th><th style="width:3%">3RD</th></tr></thead>`;
@@ -795,7 +793,7 @@ async function printSheet() {
   let tables = mk(studs, () => "", !extras.length) || `<table>${head}<tbody></tbody></table>`;
   if (extras.length) tables += `<div class="sub"><b>EXTRA REGISTRATIONS &mdash; CARRYOVER AND DIRECT ENTRY REQUIREMENT</b></div>`
     + mk(extras, r => r.kind === "de_requirement" ? "Direct Entry req." : "Carryover", true);
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Attendance - ${esc(c.course_code)}</title><style>
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Attendance - ${esc(c.course_code)}</title><style>body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.08;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1000 800%22 role=%22img%22 aria-labelledby=%22title desc%22%3E %3Ctitle id=%22title%22%3EDLAMS logo%3C/title%3E %3Cdesc id=%22desc%22%3EThree students seated in a lecture classroom above the DLAMS name and its full title.%3C/desc%3E %3Cdefs%3E %3CclipPath id=%22classroom-clip%22%3E %3Ccircle cx=%22500%22 cy=%22248%22 r=%22188%22 /%3E %3C/clipPath%3E %3C/defs%3E %3Ccircle cx=%22500%22 cy=%22248%22 r=%22205%22 fill=%22%23F0F8F6%22 stroke=%22%23087E76%22 stroke-width=%2214%22 /%3E %3Cg clip-path=%22url(%23classroom-clip)%22%3E %3Crect x=%22315%22 y=%2291%22 width=%22370%22 height=%22222%22 rx=%2222%22 fill=%22%23FFFFFF%22 stroke=%22%23153B50%22 stroke-width=%2212%22 /%3E %3Cpath d=%22M354 130h104%22 stroke=%22%23D8E8E5%22 stroke-width=%2210%22 stroke-linecap=%22round%22 /%3E %3Cpath d=%22M354 153h70%22 stroke=%22%23D8E8E5%22 stroke-width=%228%22 stroke-linecap=%22round%22 /%3E %3Ccircle cx=%22628%22 cy=%22133%22 r=%227%22 fill=%22%23E4AE51%22 /%3E %3Cpath d=%22M333 356c0-52 27-83 68-83s68 31 68 83v20H333z%22 fill=%22%23E4AE51%22 /%3E %3Cpath d=%22M432 356c0-70 26-105 68-105s68 35 68 105v20H432z%22 fill=%22%23087E76%22 /%3E %3Cpath d=%22M531 356c0-52 27-83 68-83s68 31 68 83v20H531z%22 fill=%22%23426A8A%22 /%3E %3Ccircle cx=%22401%22 cy=%22238%22 r=%2238%22 fill=%22%23C97F52%22 /%3E %3Ccircle cx=%22500%22 cy=%22220%22 r=%2241%22 fill=%22%23E8B98D%22 /%3E %3Ccircle cx=%22599%22 cy=%22238%22 r=%2238%22 fill=%22%238F573F%22 /%3E %3Cpath d=%22M364 231c2-28 17-45 39-45 21 0 35 15 37 38-12-9-24-14-37-14-15 0-27 7-39 21z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M460 217c2-29 18-46 41-46 24 0 39 18 40 45-13-11-27-16-41-16-15 0-27 6-40 17z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M562 231c2-28 17-45 39-45 21 0 35 15 37 38-12-9-24-14-37-14-15 0-27 7-39 21z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M300 351h400c11 0 19 8 19 18v10H281v-10c0-10 8-18 19-18z%22 fill=%22%23153B50%22 /%3E %3Cpath d=%22M330 379h340l-20 55H350z%22 fill=%22%23D49B43%22 /%3E %3Cpath d=%22M370 434v29M630 434v29%22 stroke=%22%23153B50%22 stroke-width=%2213%22 stroke-linecap=%22round%22 /%3E %3Cpath d=%22M454 346c17-8 33-8 46 0 13-8 29-8 46 0v27c-17-8-33-8-46 0-13-8-29-8-46 0z%22 fill=%22%23FFFFFF%22 stroke=%22%23087E76%22 stroke-width=%225%22 stroke-linejoin=%22round%22 /%3E %3Cpath d=%22M500 347v26%22 stroke=%22%23087E76%22 stroke-width=%224%22 /%3E %3C/g%3E %3Ctext x=%22500%22 y=%22560%22 text-anchor=%22middle%22 fill=%22%23153B50%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2288%22 font-weight=%22800%22 letter-spacing=%228%22%3EDLAMS%3C/text%3E %3Cpath d=%22M356 588h288%22 stroke=%22%23D49B43%22 stroke-width=%226%22 stroke-linecap=%22round%22 /%3E %3Ctext x=%22500%22 y=%22632%22 text-anchor=%22middle%22 fill=%22%23315368%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2223%22 font-weight=%22700%22 letter-spacing=%221.3%22%3EDIGITAL LECTURE ATTENDANCE%3C/text%3E %3Ctext x=%22500%22 y=%22666%22 text-anchor=%22middle%22 fill=%22%23315368%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2223%22 font-weight=%22700%22 letter-spacing=%221.3%22%3EMANAGEMENT SYSTEM%3C/text%3E %3C/svg%3E") center 45%/min(62vw,520px) no-repeat}
     @page{size:A4 landscape;margin:8mm} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     body{font:9px Arial,sans-serif;color:#000;margin:0}
     .hd{text-align:center;font-size:11px;line-height:1.45;margin-bottom:4px} .sub{font-size:9.5px;margin:4px 0 6px;text-align:center}
@@ -882,13 +880,14 @@ async function loadSessions() {
     if (!rosters[cid] || Date.now() - (rosterAt[cid] || 0) > 30000) {
       const { data: r } = await sb.rpc("course_roster", { p_course: cid }); rosters[cid] = r || []; rosterAt[cid] = Date.now(); }
   }
-  attRows = {};
+  const fresh = {};
   if (ids.length) {
     const { data: a } = await sb.from("attendance")
       .select("session_id,student_id,status,method,scanned_at,profiles!student_id(full_name,login_id)")
       .in("session_id", ids).order("scanned_at");
-    (a || []).forEach(r => (attRows[r.session_id] = attRows[r.session_id] || []).push(r));
+    (a || []).forEach(r => (fresh[r.session_id] = fresh[r.session_id] || []).push(r));
   }
+  attRows = fresh;   /* one complete copy at a time, so overlapping refreshes cannot double the rows */
 }
 
 function ctlHtml(s) {
@@ -949,7 +948,13 @@ function clock() {
     el.textContent = ms > 0 ? Math.floor(ms / 60000) + ":" + String(Math.floor(ms / 1000) % 60).padStart(2, "0") : "0:00"; });
   if (sig() !== sigNow) drawSessions();
 }
-async function poll() { await loadSessions(); sig() !== sigNow ? drawSessions() : drawLive(); }
+let pollBusy = false;
+async function poll() {
+  if (pollBusy) return;            /* skip this tick if the last refresh has not finished */
+  pollBusy = true;
+  try { await loadSessions(); sig() !== sigNow ? drawSessions() : drawLive(); }
+  finally { pollBusy = false; }
+}
 async function startSessions() { stopTimers(); await loadSessions(); drawSessions(); pollT = setInterval(poll, 4000); clockT = setInterval(clock, 1000); }
 
 const toggleOpen = (id, o) => o ? opens.add(id) : opens.delete(id);
@@ -1020,6 +1025,7 @@ async function loadRecords() {
   loadLatePanel();
   loadTrendPanel();
   loadFinalisedEdit();
+  loadOffline();
   el.innerHTML = `<h2 style="margin-top:8px">Lecture records</h2>` + (rows.length
     ? `<div class="panel wrap"><table><tr><th>Course</th><th>Lecture</th><th>Date</th><th>Status</th><th>Present</th>${isMain() ? "<th></th>" : ""}</tr>${rows.map(r =>
         `<tr><td>${esc(r.courses && r.courses.course_code)}</td><td>${esc(r.label)}</td><td>${new Date(r.activated_at || r.created_at).toLocaleDateString("en-GB")}</td>
@@ -1052,7 +1058,7 @@ async function loadAdmin() {
   const [sc, dp, cp, ro, pd, st, se, ls] = await Promise.all([
     sb.from("schools").select("id,name,acronym").order("name"),
     sb.from("departments").select("id,name,code,school_id").order("name"),
-    sb.from("class_profiles").select("id,department_id,school_id,programme,level,session,semester").order("level"),
+    sb.from("class_profiles").select("id,department_id,school_id,programme,level,session,semester,is_carryover").order("level"),
     sb.from("role_assignments").select("profile_id,class_profile_id").eq("role", "hoc_cg").eq("slot", "main").eq("is_active", true),
     sb.from("profiles").select("id,login_id,full_name,phone,class_profile_id,admission_route,study_mode,current_level").eq("status", "pending").eq("account_type", "student").order("full_name"),
     sb.from("profiles").select("id,login_id,full_name,phone,status,class_profile_id,admission_route,study_mode,current_level").eq("account_type", "student").order("login_id"),
@@ -1202,7 +1208,7 @@ function drawAdmStudents() {
     <div><label for="as-m">Study mode</label><select id="as-m" onchange="admPick('mode', this.value)" ${admSel.dept ? "" : "disabled"}>
       <option value="">Choose a study mode</option>${Object.entries(MODES).map(([k, v]) => opt(k, v, admSel.mode, n(r => r.dept === admSel.dept && r.mode === k))).join("")}</select></div>
     <div><label for="as-l">Level</label><select id="as-l" onchange="admPick('level', this.value)" ${admSel.mode ? "" : "disabled"}>
-      <option value="">Choose a level</option>${["100", "200", "300", "400"].map(l => opt(l, l + " Level", admSel.level, n(r => r.dept === admSel.dept && r.mode === admSel.mode && r.level === l))).join("")}</select></div>
+      <option value="">Choose a level</option>${["200", "300", "400"].map(l => opt(l, l + " Level", admSel.level, n(r => r.dept === admSel.dept && r.mode === admSel.mode && r.level === l))).join("")}</select></div>
   </div>`;
   admDrawList();
 }
@@ -1293,7 +1299,6 @@ function renderStaff() {
       <button id="nv-courses" onclick="sec('courses')">My courses</button>
       <button id="nv-attendance" onclick="sec('attendance')">Attendance</button>
       <button id="nv-offline" onclick="sec('offline')" hidden>Offline marking</button>
-      <button id="nv-myact" onclick="sec('myact')">My activity</button>
       <button id="nv-timetable" onclick="sec('timetable')">Timetable</button>
       <button id="nv-announce" onclick="sec('announce')">Announcements</button>
       <button id="nv-notices" onclick="sec('notices')">Notices</button>
@@ -1329,7 +1334,7 @@ async function loadStaffCourses() {
   const cos = c => c.class_profiles ? `${esc(c.class_profiles.programme)}, ${c.class_profiles.level} Level, ${esc(c.class_profiles.session)}, ${semLabel(c.class_profiles.semester)}` : "";
   $("sec-courses").innerHTML = `<h2 style="margin-top:8px">My courses</h2>` + (error ? `<p class="err">${esc(error.message)}</p>`
     : window._myCourses.length ? `<div class="panel wrap"><table><tr><th>Code</th><th>Title</th><th>Department</th><th>Status</th></tr>${window._myCourses.map(c =>
-        `<tr><td>${esc(c.course_code)}</td><td>${esc(c.course_title)}</td><td>${cos(c)}</td><td>${c.lecturer_flagged_at ? '<span class="flag">Flagged</span>' : "Assigned"} <button onclick="startLecture('${c.id}')">Start lecture</button> <button onclick="openCoordinator('${c.id}')">Coordinator</button><div id="co-${c.id}"></div></td></tr>`).join("")}</table></div>`
+        `<tr><td>${esc(c.course_code)}</td><td>${esc(c.course_title)}</td><td>${cos(c)}</td><td>${c.lecturer_flagged_at ? '<span class="flag">Flagged</span>' : "Assigned"} <button onclick="startLecture('${c.id}')">Start lecture</button> ${c.class_profiles && c.class_profiles.level === 100 ? `<button onclick="openCoordinator('${c.id}')">Coordinator</button>` : ""}<div id="co-${c.id}"></div></td></tr>`).join("")}</table></div>`
     : `<p class="panel">No courses have been assigned to you yet. The HOC/CG of the class assigns them.</p>`);
   drawStaffCreate(); loadRegisters(); startSessions(); loadCourseEditor();
 }
@@ -1386,20 +1391,30 @@ async function showRegister(cid) {
   if (ro.error) { out.innerHTML = `<p class="err">${esc(ro.error.message)}</p>`; return; }
   const roster = (ro.data || []).sort((a, b) => cmpNo(a.login_id, b.login_id));
   const lect = ss.data || [];
+  const [cr, dp] = await Promise.all([
+    sb.from("courses").select("course_code,course_title,lecturer_name,study_mode,class_profiles(level,session,semester,programme)").eq("id", cid).maybeSingle(),
+    sb.from("departments").select("name").eq("id", me.prof.department_id).maybeSingle()]);
+  const co = cr.data || {}, cp = co.class_profiles || {}, dn = dp.data ? dp.data.name : "";
+  const head = `<div style="text-align:center;font-size:11px;line-height:1.45;margin-bottom:6px"><b>${INSTITUTION[0]}</b><br>${INSTITUTION[1]}<br>
+    <b>${dn ? esc(dn.toUpperCase()) + " DEPARTMENT" : ""} &mdash; ATTENDANCE REGISTER${cp.semester ? " &mdash; " + esc(semLabel(cp.semester).toUpperCase()) : ""}</b></div>
+    <div style="font-size:11px;text-align:center;margin-bottom:8px">COURSE: <b>${esc(co.course_code || "")}</b> &mdash; ${esc(co.course_title || "")} &nbsp;|&nbsp; LECTURER: ${esc(co.lecturer_name || "")} &nbsp;|&nbsp; ${cp.level ? esc(String(cp.level)) + " LEVEL, " + esc(cp.session || "") : ""} &nbsp;|&nbsp; STUDY MODE: ${esc((MODES[co.study_mode] || "").toUpperCase())}</div>`;
   let got = new Map();
   if (lect.length) {
     const { data: at } = await sb.from("attendance").select("session_id,student_id,method").in("session_id", lect.map(x => x.id)).eq("status", "present");
     got = new Map((at || []).map(a => [a.session_id + a.student_id, a.method]));
   }
-  const body = roster.map((p, i) => { let n = 0;
-    const cells = lect.map(x => { const v = got.get(x.id + p.student_id); if (v) n++; return `<td style="text-align:center">${v ? (v === "assisted" ? "&#10003;*" : "&#10003;") : ""}</td>`; }).join("");
-    return `<tr><td>${i + 1}</td><td>${esc(p.full_name)}${p.kind !== "core" ? ' <span class="flag">extra</span>' : ""}</td><td>${esc(p.login_id)}</td>${cells}<td>${n}</td><td>${lect.length ? Math.round(100 * n / lect.length) : 0}%</td></tr>`; }).join("");
-  out.innerHTML = `<div class="wrap" id="regprint"><table><tr><th>S/N</th><th>Name</th><th>Matric</th>${lect.map((x, i) =>
-      `<th>L${i + 1}<br>${new Date(x.activated_at || x.created_at).toLocaleDateString("en-GB")}</th>`).join("")}<th>Total</th><th>%</th></tr>${body}</table></div>
-    <p class="muted">&#10003; = present by scan. &#10003;* = marked by hand. Only finalised lectures are shown.</p>
-    <div class="actions"><button onclick="window.print()">Print or save as PDF</button> <button onclick="downloadRegisterWord()">Download as Word</button></div>
-    <div id="regtrend" style="margin-top:14px"></div>
-    <div style="display:none"></div>`;
+  const rows = roster.map((p, i) => {
+    let n = 0;
+    lect.forEach(x => { if (got.get(x.id + p.student_id)) n++; });
+    const pct = lect.length ? Math.round(100 * n / lect.length) : 0;
+    return `<tr><td>${i + 1}</td><td>${esc(p.full_name)}${p.kind !== "core" ? ' <span class="flag">extra</span>' : ""}</td><td>${esc(p.login_id)}</td>
+      <td style="text-align:center">${lect.length}</td><td style="text-align:center">${n}</td><td style="text-align:center">${pct}%</td></tr>`;
+  }).join("");
+  out.innerHTML = `<div class="wrap" id="regprint">${head}
+    <table><tr><th>S/N</th><th>Name</th><th>Matric number</th><th>Lectures held</th><th>Lectures attended</th><th>Percentage</th></tr>${rows}</table></div>
+    <p class="muted">Lectures held: ${lect.length}. Percentage = attended divided by held. Required: 70%.</p>
+    <div class="actions noprint"><button onclick="window.print()">Print or save as PDF</button> <button onclick="downloadRegisterWord()">Download as Word</button></div>
+    <div id="regtrend" class="noprint" style="margin-top:14px"></div>`;
   drawTrend(cid, "regtrend");
 }
 
@@ -1423,7 +1438,8 @@ async function staffChangePw() {
 /* Every list opens and closes: each heading becomes a dropdown section */
 const tidyLists = root => root.querySelectorAll("h2").forEach(h => {
   if (h.dataset.dd) return; h.dataset.dd = "1";
-  const d = document.createElement("details"); d.open = false; d.className = "dd";
+  const d = document.createElement("details"); d.className = "dd";
+  d.open = !!h.closest("#sec-offline");   /* Offline marking stays open while it is being used */
   const sm = document.createElement("summary"); sm.textContent = h.textContent; d.appendChild(sm);
   const kids = []; let n = h.nextSibling;
   while (n && !(n.nodeType === 1 && n.tagName === "H2")) { kids.push(n); n = n.nextSibling; }
@@ -1446,7 +1462,7 @@ function printTable(t) {
   const clone = t.cloneNode(true); clone.querySelectorAll("button").forEach(x => x.remove());
   const w = window.open("", "_blank");
   if (!w) { flashMsg("Allow pop-ups for this site to print."); return; }
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:12px Arial,sans-serif}table{border-collapse:collapse;width:100%}th,td{border:1px solid #444;padding:4px 6px;text-align:left}th{background:#eee}h1{font-size:15px}</style></head><body><h1>${esc(title)}</h1>${clone.outerHTML}<script>window.onload=function(){window.print()}<\/script></body></html>`);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.08;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1000 800%22 role=%22img%22 aria-labelledby=%22title desc%22%3E %3Ctitle id=%22title%22%3EDLAMS logo%3C/title%3E %3Cdesc id=%22desc%22%3EThree students seated in a lecture classroom above the DLAMS name and its full title.%3C/desc%3E %3Cdefs%3E %3CclipPath id=%22classroom-clip%22%3E %3Ccircle cx=%22500%22 cy=%22248%22 r=%22188%22 /%3E %3C/clipPath%3E %3C/defs%3E %3Ccircle cx=%22500%22 cy=%22248%22 r=%22205%22 fill=%22%23F0F8F6%22 stroke=%22%23087E76%22 stroke-width=%2214%22 /%3E %3Cg clip-path=%22url(%23classroom-clip)%22%3E %3Crect x=%22315%22 y=%2291%22 width=%22370%22 height=%22222%22 rx=%2222%22 fill=%22%23FFFFFF%22 stroke=%22%23153B50%22 stroke-width=%2212%22 /%3E %3Cpath d=%22M354 130h104%22 stroke=%22%23D8E8E5%22 stroke-width=%2210%22 stroke-linecap=%22round%22 /%3E %3Cpath d=%22M354 153h70%22 stroke=%22%23D8E8E5%22 stroke-width=%228%22 stroke-linecap=%22round%22 /%3E %3Ccircle cx=%22628%22 cy=%22133%22 r=%227%22 fill=%22%23E4AE51%22 /%3E %3Cpath d=%22M333 356c0-52 27-83 68-83s68 31 68 83v20H333z%22 fill=%22%23E4AE51%22 /%3E %3Cpath d=%22M432 356c0-70 26-105 68-105s68 35 68 105v20H432z%22 fill=%22%23087E76%22 /%3E %3Cpath d=%22M531 356c0-52 27-83 68-83s68 31 68 83v20H531z%22 fill=%22%23426A8A%22 /%3E %3Ccircle cx=%22401%22 cy=%22238%22 r=%2238%22 fill=%22%23C97F52%22 /%3E %3Ccircle cx=%22500%22 cy=%22220%22 r=%2241%22 fill=%22%23E8B98D%22 /%3E %3Ccircle cx=%22599%22 cy=%22238%22 r=%2238%22 fill=%22%238F573F%22 /%3E %3Cpath d=%22M364 231c2-28 17-45 39-45 21 0 35 15 37 38-12-9-24-14-37-14-15 0-27 7-39 21z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M460 217c2-29 18-46 41-46 24 0 39 18 40 45-13-11-27-16-41-16-15 0-27 6-40 17z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M562 231c2-28 17-45 39-45 21 0 35 15 37 38-12-9-24-14-37-14-15 0-27 7-39 21z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M300 351h400c11 0 19 8 19 18v10H281v-10c0-10 8-18 19-18z%22 fill=%22%23153B50%22 /%3E %3Cpath d=%22M330 379h340l-20 55H350z%22 fill=%22%23D49B43%22 /%3E %3Cpath d=%22M370 434v29M630 434v29%22 stroke=%22%23153B50%22 stroke-width=%2213%22 stroke-linecap=%22round%22 /%3E %3Cpath d=%22M454 346c17-8 33-8 46 0 13-8 29-8 46 0v27c-17-8-33-8-46 0-13-8-29-8-46 0z%22 fill=%22%23FFFFFF%22 stroke=%22%23087E76%22 stroke-width=%225%22 stroke-linejoin=%22round%22 /%3E %3Cpath d=%22M500 347v26%22 stroke=%22%23087E76%22 stroke-width=%224%22 /%3E %3C/g%3E %3Ctext x=%22500%22 y=%22560%22 text-anchor=%22middle%22 fill=%22%23153B50%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2288%22 font-weight=%22800%22 letter-spacing=%228%22%3EDLAMS%3C/text%3E %3Cpath d=%22M356 588h288%22 stroke=%22%23D49B43%22 stroke-width=%226%22 stroke-linecap=%22round%22 /%3E %3Ctext x=%22500%22 y=%22632%22 text-anchor=%22middle%22 fill=%22%23315368%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2223%22 font-weight=%22700%22 letter-spacing=%221.3%22%3EDIGITAL LECTURE ATTENDANCE%3C/text%3E %3Ctext x=%22500%22 y=%22666%22 text-anchor=%22middle%22 fill=%22%23315368%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2223%22 font-weight=%22700%22 letter-spacing=%221.3%22%3EMANAGEMENT SYSTEM%3C/text%3E %3C/svg%3E") center 45%/min(62vw,520px) no-repeat}body{font:12px Arial,sans-serif}table{border-collapse:collapse;width:100%}th,td{border:1px solid #444;padding:4px 6px;text-align:left}th{background:#eee}h1{font-size:15px}</style></head><body><h1>${esc(title)}</h1>${clone.outerHTML}<script>window.onload=function(){window.print()}<\/script></body></html>`);
   w.document.close();
 }
 
@@ -1615,7 +1631,7 @@ async function loadStaffTools() {
     window._allDepts = (ad.data || []).map(d => ({ id: d.id, name: d.name, school_id: d.school_id, school_name: sn[d.school_id] || "" })); }
   const deanScope = isAdmin() || me.roles.some(r => ["dean", "subdean"].includes(r.role));
   const deptOpts = depts.map(d => `<option value="${d.dept_id}">${esc(d.school_name)} - ${esc(d.dept_name)}</option>`).join("");
-  const levelOpts = [200, 300, 400].map(l => `<option value="${l}">${l} Level</option>`).join("");
+  const levelOpts = [100, 200, 300, 400].map(l => `<option value="${l}">${l === 100 ? "100 Level (carry-over courses only)" : l + " Level"}</option>`).join("");
   const modeOpts = Object.entries(MODES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
   const addForm = `<div class="panel"><strong>Add a course</strong>
     <p class="muted">The course is linked to every class of this level and study mode in the department, and to the lecturer you choose.</p>
@@ -1639,20 +1655,15 @@ async function loadStaffTools() {
       <div><label for="sc-m">Study mode</label><select id="sc-m" onchange="loadScoped()"><option value="">All modes</option>${modeOpts}</select></div>
       <div><label for="sc-l">Level</label><select id="sc-l" onchange="loadScoped()"><option value="">All levels</option>${levelOpts}</select></div>
     </div><p class="muted">General courses are not listed here. Courses your department hosts for other departments are listed below.</p></div>`;
-  let hostBox = "";
-  if (isAdmin()) {
-    const gh = await sb.from("general_hosts").select("department_id");
-    const hosts = new Set((gh.data || []).map(x => x.department_id));
-    hostBox = `<div class="panel"><strong>Departments that host general courses</strong>
-      ${depts.map(d => `<label class="check"><input type="checkbox" ${hosts.has(d.dept_id) ? "checked" : ""} onchange="toolHost('${d.dept_id}', this.checked)"> ${esc(d.school_name)} - ${esc(d.dept_name)}</label>`).join("")}</div>`;
-  }
+  const hostBox = "";
   t.innerHTML = `<h2 style="margin-top:8px">Courses</h2>${selectors}
-    <div id="scoped"></div>
+    <div id="borrowbox"></div><div id="scoped"></div>
     <h2>Courses hosted for other departments</h2><div id="hosted"></div>
     <h2>Add a course</h2>${addForm}${hostBox}`;
   toolLecturers();
   loadScoped();
   loadHosted();
+  loadBorrow();
 }
 function staffOptions() {
   return ((window._tools && window._tools.staff) || []).slice().sort((a, b) => cmpNo(a.login_id, b.login_id))
@@ -1762,17 +1773,32 @@ async function toolAddCourse() {
 }
 function toolEdit(id) {
   const c = (window._tools.courses || []).find(x => x.course_id === id); if (!c) return;
-  $("ed-" + id).innerHTML = `<div class="fields" style="margin-top:6px">
-    <div><label for="ec-${id}">Code</label><input id="ec-${id}" value="${esc(c.course_code)}"></div>
-    <div class="wide"><label for="et-${id}">Title</label><input id="et-${id}" value="${esc(c.course_title)}"></div></div>
-    <div class="actions"><button class="primary" onclick="toolSaveEdit('${id}')">Save</button><button onclick="$('ed-${id}').innerHTML=''">Cancel</button></div>`;
+  const depts = window._allDepts || [];
+  const hostDept = depts.find(d => d.name === c.host_dept) || {};
+  $("ed-" + id).innerHTML = `<div class="panel" style="margin-top:6px"><div class="fields">
+    <div><label for="ec-${id}">Course code</label><input id="ec-${id}" value="${esc(c.course_code)}"></div>
+    <div class="wide"><label for="et-${id}">Course title</label><input id="et-${id}" value="${esc(c.course_title)}"></div>
+    ${pickerHtml("el-" + id, depts, () => toolEditLecturers(id), hostDept.school_id, hostDept.id)}
+    <div class="wide"><label for="elec-${id}">Lecturer</label><select id="elec-${id}"><option value="">Keep the current lecturer</option></select></div>
+    </div>
+    <div class="actions"><button class="primary" onclick="toolSaveEdit('${id}')">Save</button><button onclick="$('ed-${id}').innerHTML=''">Cancel</button></div></div>`;
+  toolEditLecturers(id);
+}
+async function toolEditLecturers(id) {
+  const sel = $("elec-" + id), did = $("el-" + id + "-d") ? $("el-" + id + "-d").value : "";
+  if (!sel || !did) return;
+  const { data, error } = await sb.rpc("staff_by_department", { p_dept: did });
+  if (error) { sel.innerHTML = `<option value="">${esc(error.message)}</option>`; return; }
+  sel.innerHTML = `<option value="">Keep the current lecturer</option>` + (data || []).map(x =>
+    `<option value="${esc(x.login_id)}">${esc(x.full_name)} (${esc(x.login_id)})</option>`).join("");
 }
 async function toolSaveEdit(id) {
   const out = $("alm-" + id);
-  const r = await sb.rpc("leader_update_course", { p_course: id, p_code: $("ec-" + id).value, p_title: $("et-" + id).value });
-  if (r.error) { out.className = "err"; out.textContent = r.error.message; return; }
-  out.className = "ok"; out.textContent = r.data;
-  setTimeout(loadStaffTools, 700);
+  const c = (window._tools.courses || []).find(x => x.course_id === id) || {};
+  const r = await sb.rpc("save_course_edit", { p_course: id, p_code: $("ec-" + id).value, p_title: $("et-" + id).value,
+    p_audience: c.audience || "all", p_name: null, p_login: $("elec-" + id).value || null });
+  if (out) { out.className = r.error ? "err" : "ok"; out.textContent = r.error ? r.error.message : r.data; }
+  if (!r.error) setTimeout(loadStaffTools, 700);
 }
 
 async function toolAddLecturer() {
@@ -1880,9 +1906,16 @@ async function toggleChat() {
 }
 async function loadChat() {
   const panel = $("chatpanel"), role = chatRole();
-  if (role === "student") return loadStudentChat(panel);
-  if (role === "hoc") return loadHocChat(panel);
-  return loadAdminChat(panel);
+  if (role === "student") await loadStudentChat(panel);
+  else if (role === "hoc") await loadHocChat(panel);
+  else await loadAdminChat(panel);
+  const r = await sb.rpc("my_notices");
+  const notes = r.data || [];
+  if (notes.length) {
+    panel.insertAdjacentHTML("afterbegin", `<div class="panel" style="margin-bottom:8px"><strong>Notices from the administrator</strong>
+      ${notes.slice(0, 5).map(n => `<div style="margin:6px 0;border-top:1px solid var(--line);padding-top:6px">${esc(n.body).replace(/\n/g, "<br>")}
+        <br><span class="muted">${new Date(n.created_at).toLocaleString("en-GB")}</span></div>`).join("")}</div>`);
+  }
 }
 async function loadStudentChat(panel) {
   const [mr, qr, ad, st] = await Promise.all([sb.rpc("my_hoc_messages"), sb.rpc("student_quota"), sb.rpc("my_messages"), sb.rpc("get_messaging_settings")]);
@@ -1961,7 +1994,7 @@ async function admLoad() {
   const [sc, dp, cp, st, pd, ls, se, sf, un, gh, ib, hr] = await Promise.all([
     sb.from("schools").select("id,name,acronym").order("name"),
     sb.from("departments").select("id,name,code,school_id").order("name"),
-    sb.from("class_profiles").select("id,department_id,school_id,programme,level,session,semester").order("level"),
+    sb.from("class_profiles").select("id,department_id,school_id,programme,level,session,semester,is_carryover").order("level"),
     sb.from("profiles").select("id,login_id,full_name,phone,status,class_profile_id,admission_route,study_mode,current_level").eq("account_type", "student").order("login_id"),
     sb.from("profiles").select("id").eq("status", "pending").eq("account_type", "student"),
     sb.rpc("leaders_in_scope"),
@@ -2027,12 +2060,13 @@ function admSchools(m) {
         <span class="muted">Dean: ${dean ? esc(dean.full_name) : missing("not appointed")} &middot; ${ds.length} department${ds.length === 1 ? "" : "s"}</span></summary>
       ${ds.map(d => {
         const hod = A.leaders.find(l => l.role === "hod" && l.dept_name === d.name);
-        const cl = A.classes.filter(c => c.department_id === d.id);
+        const cl = A.classes.filter(c => c.department_id === d.id && (c.level !== 100 || c.is_carryover));
         return `<div style="padding:12px 0;border-top:1px solid var(--line)">
-          <div><strong>${esc(d.name)}</strong> <span class="muted">${esc(d.code || "")}</span> &middot; HOD: ${hod ? esc(hod.full_name) : missing("not appointed")}</div>
-          <label class="check" style="margin:6px 0"><input type="checkbox" ${A.hosts.has(d.id) ? "checked" : ""} onchange="toolHost('${d.id}', this.checked)"> Hosts general courses</label>
+          <div><strong>${esc(d.name)}</strong> <span class="muted">${esc(d.code || "")}</span> &middot; HOD: ${hod ? esc(hod.full_name) : missing("not appointed")}
+            <button class="icon" aria-label="Edit department" title="Edit department" onclick="admEditDept('${d.id}')">&#9998;</button></div>
+          <div id="de-${d.id}"></div>
           ${cl.length ? `<div class="wrap"><table><tr><th>Level</th><th>Session</th><th>Semester</th><th>HOC/CG</th><th></th></tr>${cl.map(c =>
-            `<tr><td>${c.level}</td><td>${esc(c.session)}</td><td>${semLabel(c.semester)}</td><td>${esc(hocName(c.id) || "none")}</td>
+            `<tr><td>${c.is_carryover ? "<strong>Carry-over (100 Level)</strong>" : c.level}</td><td>${esc(c.session)}</td><td>${semLabel(c.semester)}</td><td>${esc(hocName(c.id) || "none")}</td>
              <td><button onclick="pickHoc('${c.id}')">${hocName(c.id) ? "Change" : "Assign"}</button></td></tr>`).join("")}</table></div>`
             : `<p class="muted">No students have registered yet.</p>`}
         </div>`;
@@ -2096,19 +2130,28 @@ async function admResetPw(pid) {
   admMsg(r.error ? r.error.message : r.data, !!r.error);
 }
 async function admCourses(m) {
-  const A = window._adm;
   const [alloc, cat, sf] = await Promise.all([sb.rpc("allocatable_courses"), sb.rpc("catalogue_list"), sb.rpc("staff_in_scope")]);
-  const staffOpts = (sf.data || []).slice().sort((a, b) => cmpNo(a.login_id, b.login_id)).map(x => `<option value="${esc(x.login_id)}">${esc(x.full_name)} (${esc(x.login_id)})</option>`).join("");
   window._tools = Object.assign(window._tools || {}, { courses: alloc.data || [] });
+  const staffOpts = (sf.data || []).slice().sort((x, y) => cmpNo(x.login_id, y.login_id))
+    .map(x => `<option value="${esc(x.login_id)}">${esc(x.full_name)} (${esc(x.login_id)})</option>`).join("");
+  const A = window._adm;
   m.innerHTML = `<h2>Add a course</h2>
     <div class="panel"><div class="fields">
-      ${pickerHtml("cc", normDepts(A.depts), () => {})}
-      <div><label for="cc-c">Course code</label><input id="cc-c" maxlength="10" placeholder="ENT 211"></div>
-      <div class="wide"><label for="cc-t">Course title</label><input id="cc-t"></div></div>
-      <p class="muted">The owning department decides whether the course is general or departmental.</p>
-      <div class="actions"><button class="primary" onclick="admAddCourse()">Add course</button></div></div>
+      <div><label for="ac2-s">School</label><select id="ac2-s" onchange="admCourseSchool()"><option value="">Choose a school</option>${A.schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div>
+      <div><label for="ac2-d">Department</label><select id="ac2-d" onchange="admCourseDept()"><option value="">Choose a school first</option></select></div>
+      <div><label for="ac2-m">Study mode</label><select id="ac2-m"><option value="degree">Degree</option></select></div>
+      <div><label for="ac2-l">Level</label><select id="ac2-l"><option value="100">100 (carry-over only)</option><option value="200">200 Level</option><option value="300">300 Level</option><option value="400">400 Level</option></select></div>
+      <div><label for="ac2-c">Course code</label><input id="ac2-c" maxlength="10" placeholder="ENG 301"></div>
+      <div class="wide"><label for="ac2-t">Course title</label><input id="ac2-t"></div>
+      <div><label for="ac2-ld">Lecturer's department</label><select id="ac2-ld" onchange="admCourseLecturers()"></select></div>
+      <div><label for="ac2-lec">Lecturer</label><select id="ac2-lec"><option value="">Choose a department first</option></select></div>
+    </div>
+    <div class="actions"><button class="primary" onclick="admAddCourseNew()">Add course</button>
+      <button onclick="admAddLecturerInline()">Lecturer not in the list? Add the lecturer</button></div>
+    <p id="ac2-m2" role="status"></p></div>
+    ${admFilterPanel()}
     <h2>Allocate lecturers to courses</h2>
-    ${groupCourses(alloc.data || []).length ? groupCourses(alloc.data || []).map(c => {
+    ${(alloc.data || []).length ? groupCourses(alloc.data).map(c => {
       const linked = c.lecturer_name && c.lecturer_name !== "Unconfirmed";
       return `<div style="padding:8px 0;border-top:1px solid var(--line)"><strong>${esc(c.course_code)}</strong> ${esc(c.course_title)}
         ${linked ? `<button class="icon" aria-label="Edit course" title="Edit" onclick="admEdit('${c.course_id}')">&#9998;</button>` : ""}
@@ -2117,19 +2160,13 @@ async function admCourses(m) {
           : `<div class="actions"><select id="al-${c.course_id}"><option value="">Choose a lecturer</option>${staffOpts}</select>
              <button onclick="admAllocate('${c.course_id}')">Allocate</button></div>`}
         <div id="ed-${c.course_id}"></div><span id="alm-${c.course_id}" class="muted"></span></div>`;
-    }).join("") : `<p class="muted">Nothing to allocate.</p>`}
-    <h2>Courses: edit and place</h2>
-    ${groupCourses(alloc.data || []).length ? groupCourses(alloc.data || []).map(c => `<div style="padding:8px 0;border-top:1px solid var(--line)"><strong>${esc(c.course_code)}</strong> ${esc(c.course_title)}
-      <button class="icon" aria-label="Edit course" title="Edit" onclick="admEdit('${c.course_id}')">&#9998;</button>
-      <button class="danger" onclick="toolDelete('${c.course_id}', ${c.catalogue_id ? "'" + c.catalogue_id + "'" : "null"})">Delete</button>
-      <div class="muted">${c.taken ? "Taken by: " + c.taken.map(esc).join(", ") : esc(c.class_label || "")} &middot; owner now: ${esc(c.host_dept || "not placed")} &middot; ${MODES[c.study_mode] || ""} &middot; ${AUDS[c.audience] || ""}</div>
-      <div id="ed-${c.course_id}"></div></div>`).join("")
-      : `<p class="muted">No courses yet.</p>`}
+    }).join("") : `<p class="muted">No courses to allocate yet.</p>`}
     <h2>Course catalogue</h2>
     ${(cat.data || []).length ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Owning department</th><th>Type</th></tr>${cat.data.map(c =>
       `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${esc(c.owner_dept || "")}</td><td>${c.is_general ? "General" : "Departmental"}</td></tr>`).join("")}</table></div>`
       : `<p class="muted">The catalogue is empty.</p>`}`;
 }
+
 function admStudents(m) {
   m.innerHTML = `<h2>Waiting for approval</h2><div id="admpend">${admPendingHtml()}</div>
     <h2>Students</h2><div id="asSel" style="margin-bottom:10px"></div>
@@ -2139,11 +2176,20 @@ function admStudents(m) {
 }
 async function admMessages(m) {
   const A = window._adm, inbox = (await sb.rpc("admin_inbox")).data || [];
+  const noticeBox = `<div class="panel" style="margin-bottom:14px"><strong>Send a notice to students and staff</strong>
+    <p class="muted">Students see it in their Messages. Lecturers and leaders see it too when that setting is on (Sessions &amp; settings). Nobody can reply here.</p>
+    <div class="fields">
+      <div class="wide"><label for="nt-sc">Send to</label><select id="nt-sc" onchange="document.getElementById('nt-pick').hidden = this.value === 'all';">
+        <option value="all">Everyone</option><option value="school">A college or school</option><option value="department">A department</option></select></div>
+      <div id="nt-pick" class="wide" hidden>${pickerHtml("nt", normDepts(A.depts), () => {})}</div>
+      <div class="wide"><label for="nt-b">Notice (up to 1000 characters)</label><textarea id="nt-b" rows="3" style="width:100%"></textarea></div>
+    </div>
+    <div class="actions"><button class="primary" onclick="admSendNotice()">Send notice</button></div><p id="nt-m" role="status"></p></div>`;
   A.inbox = inbox;
   const tree = {};
   inbox.forEach(r => { const s = r.school_name || "No school", d = r.dept_name || "No department";
     tree[s] = tree[s] || {}; (tree[s][d] = tree[s][d] || []).push(r); });
-  m.innerHTML = `<h2>Messages</h2>
+  m.innerHTML = `<h2>Messages</h2>${noticeBox}
     <div style="display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:16px;align-items:start">
       <div>${A.schools.map(s => {
         const sm = tree[s.name] || {}, all = [].concat(...Object.values(sm)), un = all.filter(x => x.admin_unread).length;
@@ -2185,6 +2231,10 @@ async function admSettings(m) {
       <label class="check" style="margin:6px 0"><input type="checkbox" id="ft-code"> Class code (students register by typing the code shown in the room)</label>
       <div class="actions"><button class="primary" onclick="admSaveFeatures()">Save features</button></div>
       <p id="ft-m" role="status"></p>
+      <hr>
+      <label class="check" style="margin:6px 0"><input type="checkbox" id="nt-staff"> Send administrator notices to lecturers and leaders too (off: students only)</label>
+      <div class="actions"><button class="primary" onclick="admSaveNoticeSetting()">Save notice setting</button></div>
+      <p id="nt-setm" role="status"></p>
     </div>
     <h2>Messaging and assistants</h2>
     <div class="panel">
@@ -2326,23 +2376,29 @@ function loadAll() { loadScoped(); loadHosted(); }
 async function admEdit(id) {
   const c = (window._tools.courses || []).find(x => x.course_id === id); if (!c) return;
   const depts = normDepts(window._adm.depts);
+  const hostDept = depts.find(d => d.name === c.host_dept) || {};
+  const isGen = !!(hostDept.id && window._adm.hosts && window._adm.hosts.has(hostDept.id));
   $("ed-" + id).innerHTML = `<div class="panel" style="margin-top:8px"><strong>Edit ${esc(c.course_code)}</strong>
     <div class="fields" style="margin-top:8px">
       <div><label for="ae-c-${id}">Course code</label><input id="ae-c-${id}" value="${esc(c.course_code)}"></div>
       <div class="wide"><label for="ae-t-${id}">Course title</label><input id="ae-t-${id}" value="${esc(c.course_title)}"></div>
-      <div><label for="ae-k-${id}">Type of course</label><select id="ae-k-${id}"><option value="departmental">Departmental course</option><option value="general">General course</option></select></div>
-      ${pickerHtml("ae-" + id, depts, () => {})}
+      <div><label for="ae-k-${id}">Type of course</label><select id="ae-k-${id}"><option value="departmental" ${isGen ? "" : "selected"}>Departmental course</option><option value="general" ${isGen ? "selected" : ""}>General course</option></select></div>
+      ${pickerHtml("ae-" + id, depts, () => {}, hostDept.school_id, hostDept.id)}
       <div><label for="ae-l-${id}">Level</label><select id="ae-l-${id}">${[200, 300, 400].map(l => `<option value="${l}" ${String(l) === String(c.level) ? "selected" : ""}>${l} Level</option>`).join("")}</select></div>
       <div><label for="ae-m-${id}">Study mode</label><select id="ae-m-${id}">${Object.entries(MODES).map(([k, v]) => `<option value="${k}" ${k === c.study_mode ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div><label for="ae-a-${id}">Who takes it</label><select id="ae-a-${id}">${Object.entries(AUDS).map(([k, v]) => `<option value="${k}" ${k === c.audience ? "selected" : ""}>${v}</option>`).join("")}</select></div>
     </div>
+    <div class="panel" style="margin-top:8px"><strong>Lecturer</strong> <span class="muted">Now: ${esc(c.lecturer_name || "Unconfirmed")}. Leave the lecturer as it is, or choose another.</span>
+      <div class="fields" style="margin-top:8px">${pickerHtml("ae-lp-" + id, depts, () => admEditLecturers(id), hostDept.school_id, hostDept.id)}
+        <div class="wide"><label for="ae-lec-${id}">Lecturer</label><select id="ae-lec-${id}"><option value="">Keep the current lecturer</option></select></div></div></div>
     <div class="actions"><button class="primary" onclick="admSaveEdit('${id}')">Save</button><button onclick="$('ed-${id}').innerHTML=''">Cancel</button></div>
     <p id="aem-${id}" role="status"></p></div>`;
+  admEditLecturers(id);
 }
 async function admSaveEdit(id) {
   const out = $("aem-" + id);
   const r1 = await sb.rpc("save_course_edit", { p_course: id, p_code: $("ae-c-" + id).value, p_title: $("ae-t-" + id).value,
-    p_audience: $("ae-a-" + id).value, p_name: null, p_login: null });
+    p_audience: $("ae-a-" + id).value, p_name: null, p_login: ($("ae-lec-" + id) && $("ae-lec-" + id).value) || null });
   if (r1.error) { out.className = "err"; out.textContent = r1.error.message; return; }
   const r2 = await sb.rpc("admin_place_course", { p_course: id, p_dept: $("ae-" + id + "-d").value, p_level: +$("ae-l-" + id).value,
     p_mode: $("ae-m-" + id).value, p_audience: $("ae-a-" + id).value, p_kind: $("ae-k-" + id).value });
@@ -2519,7 +2575,7 @@ function downloadRegisterWord() {
   const sel = $("regc"), title = sel ? sel.options[sel.selectedIndex].text : "Register";
   const tbl = $("regprint") ? $("regprint").innerHTML : "";
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
-    <head><meta charset="utf-8"><title>${esc(title)}</title><style>table{border-collapse:collapse}td,th{border:1px solid #000;padding:3px;font-size:10pt}</style></head>
+    <head><meta charset="utf-8"><title>${esc(title)}</title><style>body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.08;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1000 800%22 role=%22img%22 aria-labelledby=%22title desc%22%3E %3Ctitle id=%22title%22%3EDLAMS logo%3C/title%3E %3Cdesc id=%22desc%22%3EThree students seated in a lecture classroom above the DLAMS name and its full title.%3C/desc%3E %3Cdefs%3E %3CclipPath id=%22classroom-clip%22%3E %3Ccircle cx=%22500%22 cy=%22248%22 r=%22188%22 /%3E %3C/clipPath%3E %3C/defs%3E %3Ccircle cx=%22500%22 cy=%22248%22 r=%22205%22 fill=%22%23F0F8F6%22 stroke=%22%23087E76%22 stroke-width=%2214%22 /%3E %3Cg clip-path=%22url(%23classroom-clip)%22%3E %3Crect x=%22315%22 y=%2291%22 width=%22370%22 height=%22222%22 rx=%2222%22 fill=%22%23FFFFFF%22 stroke=%22%23153B50%22 stroke-width=%2212%22 /%3E %3Cpath d=%22M354 130h104%22 stroke=%22%23D8E8E5%22 stroke-width=%2210%22 stroke-linecap=%22round%22 /%3E %3Cpath d=%22M354 153h70%22 stroke=%22%23D8E8E5%22 stroke-width=%228%22 stroke-linecap=%22round%22 /%3E %3Ccircle cx=%22628%22 cy=%22133%22 r=%227%22 fill=%22%23E4AE51%22 /%3E %3Cpath d=%22M333 356c0-52 27-83 68-83s68 31 68 83v20H333z%22 fill=%22%23E4AE51%22 /%3E %3Cpath d=%22M432 356c0-70 26-105 68-105s68 35 68 105v20H432z%22 fill=%22%23087E76%22 /%3E %3Cpath d=%22M531 356c0-52 27-83 68-83s68 31 68 83v20H531z%22 fill=%22%23426A8A%22 /%3E %3Ccircle cx=%22401%22 cy=%22238%22 r=%2238%22 fill=%22%23C97F52%22 /%3E %3Ccircle cx=%22500%22 cy=%22220%22 r=%2241%22 fill=%22%23E8B98D%22 /%3E %3Ccircle cx=%22599%22 cy=%22238%22 r=%2238%22 fill=%22%238F573F%22 /%3E %3Cpath d=%22M364 231c2-28 17-45 39-45 21 0 35 15 37 38-12-9-24-14-37-14-15 0-27 7-39 21z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M460 217c2-29 18-46 41-46 24 0 39 18 40 45-13-11-27-16-41-16-15 0-27 6-40 17z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M562 231c2-28 17-45 39-45 21 0 35 15 37 38-12-9-24-14-37-14-15 0-27 7-39 21z%22 fill=%22%23233B4C%22 /%3E %3Cpath d=%22M300 351h400c11 0 19 8 19 18v10H281v-10c0-10 8-18 19-18z%22 fill=%22%23153B50%22 /%3E %3Cpath d=%22M330 379h340l-20 55H350z%22 fill=%22%23D49B43%22 /%3E %3Cpath d=%22M370 434v29M630 434v29%22 stroke=%22%23153B50%22 stroke-width=%2213%22 stroke-linecap=%22round%22 /%3E %3Cpath d=%22M454 346c17-8 33-8 46 0 13-8 29-8 46 0v27c-17-8-33-8-46 0-13-8-29-8-46 0z%22 fill=%22%23FFFFFF%22 stroke=%22%23087E76%22 stroke-width=%225%22 stroke-linejoin=%22round%22 /%3E %3Cpath d=%22M500 347v26%22 stroke=%22%23087E76%22 stroke-width=%224%22 /%3E %3C/g%3E %3Ctext x=%22500%22 y=%22560%22 text-anchor=%22middle%22 fill=%22%23153B50%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2288%22 font-weight=%22800%22 letter-spacing=%228%22%3EDLAMS%3C/text%3E %3Cpath d=%22M356 588h288%22 stroke=%22%23D49B43%22 stroke-width=%226%22 stroke-linecap=%22round%22 /%3E %3Ctext x=%22500%22 y=%22632%22 text-anchor=%22middle%22 fill=%22%23315368%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2223%22 font-weight=%22700%22 letter-spacing=%221.3%22%3EDIGITAL LECTURE ATTENDANCE%3C/text%3E %3Ctext x=%22500%22 y=%22666%22 text-anchor=%22middle%22 fill=%22%23315368%22 font-family=%22Arial, Helvetica, sans-serif%22 font-size=%2223%22 font-weight=%22700%22 letter-spacing=%221.3%22%3EMANAGEMENT SYSTEM%3C/text%3E %3C/svg%3E") center 45%/min(62vw,520px) no-repeat}table{border-collapse:collapse}td,th{border:1px solid #000;padding:3px;font-size:10pt}</style></head>
     <body><h2>${esc(title)}</h2>${tbl}</body></html>`;
   const blob = new Blob(["\ufeff", html], { type: "application/msword" });
   const a = document.createElement("a");
@@ -2638,7 +2694,7 @@ async function fedEdit(sid, stu, action) {
    Each word must appear in the row, so "Ola" finds everyone with Ola, and "Ola 002" finds one person. */
 function enhanceSearch() {
   document.querySelectorAll("#app table").forEach(t => {
-    if (t.dataset.searchable) return;
+    if (t.dataset.searchable || t.closest("#regprint")) return;
     if (t.rows.length - 1 < 4) return;
     t.dataset.searchable = "1";
     const holder = t.closest(".wrap") || t;
@@ -2873,6 +2929,13 @@ async function admLoadFeatures() {
   if (!r.data || !$("ft-offline")) return;
   $("ft-offline").checked = (r.data.find(x => x.feature === "feature_offline_marking") || {}).enabled === true;
   $("ft-code").checked = (r.data.find(x => x.feature === "feature_class_code") || {}).enabled !== false;
+  const n = await sb.rpc("get_notice_setting");
+  if ($("nt-staff")) $("nt-staff").checked = n.data === true;
+}
+async function admSaveNoticeSetting() {
+  const r = await sb.rpc("set_notice_setting", { p_on: $("nt-staff").checked });
+  $("nt-setm").className = r.error ? "err" : "ok";
+  $("nt-setm").textContent = r.error ? r.error.message : r.data;
 }
 async function admSaveFeatures() {
   const r = await sb.rpc("set_features", { p_offline: $("ft-offline").checked, p_code: $("ft-code").checked });
@@ -2903,6 +2966,7 @@ async function loadOffline() {
   const box = $("sec-offline"); applyFeatures();
   if (!box || !FEATURES.offline) { if (box) box.innerHTML = ""; return; }
   let cs = window._myCourses || [];
+  if (me && me.hoc && typeof saved !== "undefined" && saved.length) cs = saved;
   if (!cs.length && me && me.prof) {
     const cr = await sb.from("courses").select("id,course_code,course_title").eq("lecturer_profile_id", me.prof.id).order("course_code");
     cs = cr.data || [];
@@ -2989,11 +3053,228 @@ function admPendingHtml() {
 
 /* Edit a waiting student: the form opens below the list, and the page scrolls to it */
 function admEditPending(id) {
-  editAdmStudent(id);
-  const f = $("astu");
-  if (f) f.scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    if (!$("astu")) { alert("The edit form is not on this page. Open Students, then try again."); return; }
+    editAdmStudent(id);
+    $("astu").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    alert("Edit could not open: " + e.message);
+  }
 }
 
+/* Build label: shows which version of the app is running (bottom right) */
+document.addEventListener("DOMContentLoaded", () => {
+  const b = document.createElement("div");
+  b.textContent = "DLAMS build 2026-12-01 (course redesign, borrowing, logo)";
+  b.style.cssText = "position:fixed;right:8px;bottom:6px;font-size:.65rem;color:#888;z-index:40;pointer-events:none";
+  document.body.appendChild(b);
+});
+
+/* Edit a department's name and code. Hosting of general courses is shown only for the School of Education. */
+function admEditDept(id) {
+  const A = window._adm, d = A.depts.find(x => x.id === id); if (!d) return;
+  const box = $("de-" + id); if (!box) return;
+  if (box.innerHTML) { box.innerHTML = ""; return; }
+  const sc = A.schools.find(x => x.id === d.school_id) || {};
+  const isEdu = sc.name === "School of Education";
+  box.innerHTML = `<div class="panel" style="margin:8px 0"><strong>Edit department</strong>
+    <div class="fields" style="margin-top:8px">
+      <div class="wide"><label for="dn-${id}">Department name</label><input id="dn-${id}" value="${esc(d.name)}"></div>
+      <div><label for="dc-${id}">Code (2 to 4 letters)</label><input id="dc-${id}" value="${esc(d.code || "")}" maxlength="4"></div>
+    </div>
+    ${isEdu && isAdmin() ? `<label class="check" style="margin:8px 0"><input type="checkbox" id="dh-${id}" ${A.hosts.has(id) ? "checked" : ""}> This department hosts general courses for other departments</label>` : ""}
+    <div class="actions"><button class="primary" onclick="admSaveDept('${id}', ${isEdu && isAdmin()})">Save department</button><button onclick="$('de-${id}').innerHTML=''">Cancel</button></div>
+    <p id="dm-${id}" role="status"></p></div>`;
+}
+async function admSaveDept(id, canHost) {
+  const out = $("dm-" + id);
+  const hosts = canHost && $("dh-" + id) ? $("dh-" + id).checked : null;
+  const r = await sb.rpc("admin_update_department", { p_dept: id, p_name: $("dn-" + id).value, p_code: $("dc-" + id).value, p_hosts: hosts });
+  if (out) { out.className = r.error ? "err" : "ok"; out.textContent = r.error ? r.error.message : r.data; }
+  if (!r.error) admSec("sch");
+}
+
+async function admEditLecturers(id) {
+  const sel = $("ae-lec-" + id), did = $("ae-lp-" + id + "-d") ? $("ae-lp-" + id + "-d").value : "";
+  if (!sel) return;
+  if (!did) { sel.innerHTML = `<option value="">Keep the current lecturer</option>`; return; }
+  const { data, error } = await sb.rpc("staff_by_department", { p_dept: did });
+  if (error) { sel.innerHTML = `<option value="">${esc(error.message)}</option>`; return; }
+  sel.innerHTML = `<option value="">Keep the current lecturer</option>` + (data || []).map(x =>
+    `<option value="${esc(x.login_id)}">${esc(x.full_name)} (${esc(x.login_id)})</option>`).join("");
+}
+
+/* Administrator: send a notice to everyone, a school, or a department */
+async function admSendNotice() {
+  const out = $("nt-m"), scope = $("nt-sc").value;
+  const r = await sb.rpc("admin_send_notice", { p_body: $("nt-b").value, p_scope: scope,
+    p_school: scope === "school" ? $("nt-s").value : null, p_dept: scope === "department" ? $("nt-d").value : null });
+  out.className = r.error ? "err" : "ok";
+  out.textContent = r.error ? r.error.message : r.data;
+  if (!r.error) $("nt-b").value = "";
+}
+
+/* Administrator: find the courses of any class, and edit them */
+function admFilterPanel() {
+  const A = window._adm;
+  return `<h2>Courses in a class</h2><div class="panel"><div class="fields">
+    <div><label for="fl-s">School</label><select id="fl-s" onchange="admFilterDepts()"><option value="">All</option>${A.schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div>
+    <div><label for="fl-d">Department</label><select id="fl-d"><option value="">All</option></select></div>
+    <div><label for="fl-m">Study mode</label><select id="fl-m"><option value="">All</option><option value="degree">Degree</option></select></div>
+    <div><label for="fl-l">Level</label><select id="fl-l"><option value="">All</option><option value="100">100 (carry-over)</option><option value="200">200</option><option value="300">300</option><option value="400">400</option></select></div>
+    <div><label for="fl-a">Who takes it</label><select id="fl-a"><option value="">All</option><option value="all">Everyone</option><option value="utme">UTME only</option><option value="direct_entry">Direct Entry only</option></select></div>
+  </div><div class="actions"><button class="primary" onclick="admFindCourses()">Show courses</button></div><div id="fl-out"></div></div>`;
+}
+async function admFindCourses() {
+  const v = id => $(id).value;
+  const r = await sb.rpc("admin_courses_filtered", { p_school: v("fl-s") || null, p_dept: v("fl-d") || null, p_mode: v("fl-m") || null,
+    p_level: v("fl-l") ? +v("fl-l") : null, p_audience: v("fl-a") || null });
+  if (r.error) { flashMsg(r.error.message, 8000); return; }
+  const rows = r.data || [];
+  window._tools = Object.assign(window._tools || {}, { courses: rows.map(x => ({ course_id: x.course_id, course_code: x.course_code,
+    course_title: x.course_title, level: x.level, study_mode: x.study_mode, audience: x.audience, lecturer_name: x.lecturer_name,
+    host_dept: x.owner_dept, class_label: x.class_dept + ", " + x.level + " Level" })) });
+  $("fl-out").innerHTML = rows.length ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Class department</th><th>Level</th><th>Mode</th><th>Who takes it</th><th>Lecturer</th><th>Owner</th><th></th></tr>${rows.map(x =>
+    `<tr><td>${esc(x.course_code)}</td><td>${esc(x.course_title)}</td><td>${esc(x.class_dept)}</td><td>${x.level}</td><td>${esc(x.study_mode)}</td><td>${esc(AUDS[x.audience] || x.audience)}</td><td>${esc(x.lecturer_name)}</td><td>${esc(x.owner_dept || "")}</td>
+     <td><button class="icon" aria-label="Edit course" title="Edit" onclick="admEdit('${x.course_id}')">&#9998;</button></td></tr>
+     <tr><td colspan="9" id="ed-${x.course_id}"></td></tr>`).join("")}</table></div>` : `<p class="muted">No courses match these choices.</p>`;
+}
+
+/* Borrowing: a class requests a course owned by another department; the owning department decides */
+async function loadBorrow() {
+  const box = $("borrowbox"); if (!box) return;
+  const inbox = await sb.rpc("borrow_inbox"), mine = await sb.rpc("my_borrow_requests");
+  const waiting = inbox.data || [], sent = mine.data || [];
+  let html = "";
+  if (waiting.length) {
+    html += `<div class="panel"><strong>Borrow requests waiting for your department's decision</strong>
+      <div class="wrap"><table><tr><th>Course</th><th>Requested by class</th><th>Owner</th><th></th></tr>${waiting.map(r =>
+        `<tr><td>${esc(r.code)} ${esc(r.title)}</td><td>${esc(r.class_label)}</td><td>${esc(r.owner_dept)}</td>
+         <td style="white-space:nowrap"><button class="primary" onclick="decideBorrow(${r.request_id}, true)">Approve</button>
+         <button onclick="decideBorrow(${r.request_id}, false)">Decline</button></td></tr>`).join("")}</table></div>
+      <p id="bm" role="status"></p></div>`;
+  }
+  if (me.hoc) {
+    const sc = await sb.from("schools").select("id,name").order("name");
+    const dp = await sb.from("departments").select("id,name,school_id").order("name");
+    window._bdeps = dp.data || [];
+    html += `<div class="panel"><strong>Borrow a course for my class (this semester only)</strong>
+      <p class="muted">Choose a course owned by another department. Its lecturer teaches your class. The owning department decides.</p>
+      <div class="fields">
+        <div><label for="bw-s">School that owns the course</label><select id="bw-s" onchange="borrowSchool()"><option value="">Choose a school</option>${(sc.data || []).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>
+        <div><label for="bw-d">Department</label><select id="bw-d" onchange="borrowCourses()"><option value="">Choose a school first</option></select></div>
+        <div><label for="bw-l">Level</label><select id="bw-l" onchange="borrowCourses()"><option value="200">200 Level</option><option value="300">300 Level</option><option value="400">400 Level</option></select></div>
+        <div class="wide"><label for="bw-c">Course</label><select id="bw-c"><option value="">Choose a department and level</option></select></div>
+      </div>
+      <div class="actions"><button class="primary" onclick="requestBorrow()">Request for my class</button></div><p id="bq" role="status"></p></div>`;
+  }
+  if (sent.length) {
+    html += `<div class="panel"><strong>My borrow requests</strong><div class="wrap"><table><tr><th>Course</th><th>Class</th><th>Status</th><th></th></tr>${sent.map(r =>
+      `<tr><td>${esc(r.code)} ${esc(r.title)}</td><td>${esc(r.class_label)}</td><td>${esc(r.status)}</td>
+       <td>${r.status === "pending" ? `<button onclick="reverseBorrow(${r.request_id})">Withdraw</button>` : r.status === "approved" ? `<button onclick="reverseBorrow(${r.request_id})">Revoke</button>` : ""}</td></tr>`).join("")}</table></div></div>`;
+  }
+  box.innerHTML = html;
+}
+async function requestBorrow() {
+  if (!$("bw-c").value) { $("bq").className = "err"; $("bq").textContent = "Choose a course first."; return; }
+  const r = await sb.rpc("request_borrow", { p_class: me.hoc.class_profile_id, p_catalogue: $("bw-c").value });
+  $("bq").className = r.error ? "err" : "ok"; $("bq").textContent = r.error ? r.error.message : r.data;
+  if (!r.error) loadBorrow();
+}
+async function decideBorrow(id, approve) {
+  const r = await sb.rpc("decide_borrow", { p_request: id, p_approve: approve, p_note: null });
+  flashMsg(r.error ? r.error.message : r.data, 8000);
+  loadBorrow();
+}
+
+/* ---------- Course redesign: admin form, HOC/CG list and borrowing ---------- */
+async function admCourseSchool() {
+  const sid = $("ac2-s").value, dsel = $("ac2-d");
+  const deps = (window._adm.depts || []).filter(d => d.school_id === sid);
+  dsel.innerHTML = sid ? `<option value="">Choose a department</option>` + deps.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("") : `<option value="">Choose a school first</option>`;
+  $("ac2-ld").innerHTML = (window._adm.depts || []).map(d => `<option value="${d.id}" ${d.school_id === sid ? "" : ""}>${esc(schoolOf(d))} - ${esc(d.name)}</option>`).join("");
+  admCourseLecturers();
+}
+function admCourseDept() {
+  const did = $("ac2-d").value;
+  if (did) { $("ac2-ld").value = did; admCourseLecturers(); }
+}
+async function admCourseLecturers() {
+  const sel = $("ac2-lec"), did = $("ac2-ld").value;
+  if (!did) { sel.innerHTML = `<option value="">Choose a department first</option>`; return; }
+  const { data, error } = await sb.rpc("staff_by_department", { p_dept: did });
+  if (error) { sel.innerHTML = `<option value="">${esc(error.message)}</option>`; return; }
+  sel.innerHTML = (data && data.length)
+    ? `<option value="">Choose a lecturer</option>` + data.map(x => `<option value="${esc(x.login_id)}">${esc(x.full_name)} (${esc(x.login_id)})</option>`).join("")
+    : `<option value="">No lecturer in this department yet. Use the button below to add one</option>`;
+}
+async function admAddLecturerInline() {
+  const name = prompt("Full name of the lecturer:"); if (!name || !name.trim()) return;
+  const r = await sb.rpc("create_lecturer_for", { p_name: name.trim(), p_dept: $("ac2-ld").value });
+  $("ac2-m2").className = r.error ? "err" : "ok";
+  $("ac2-m2").textContent = r.error ? r.error.message
+    : "Lecturer added: " + r.data.name + ". DLAMS ID " + r.data.lecturer_id + ". Temporary password " + r.data.temp_password + ".";
+  if (!r.error) admCourseLecturers();
+}
+async function admAddCourseNew() {
+  const out = $("ac2-m2");
+  const r = await sb.rpc("add_course_as_leader", { p_dept: $("ac2-d").value, p_level: +$("ac2-l").value, p_mode: $("ac2-m").value,
+    p_code: $("ac2-c").value, p_title: $("ac2-t").value, p_login: $("ac2-lec").value });
+  out.className = r.error ? "err" : "ok";
+  out.textContent = r.error ? r.error.message : r.data;
+  if (!r.error) admSec("crs");
+}
+
+/* HOC/CG: the department's courses at their level, added from the list */
+async function loadHocAddList() {
+  const box = $("hocadd"); if (!box || !me.hoc) return;
+  const { data, error } = await sb.rpc("hoc_department_catalogue", { p_class: me.hoc.class_profile_id });
+  if (error) { box.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
+  box.innerHTML = (data && data.length) ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Lecturer</th><th></th></tr>${data.map(c =>
+    `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${esc(c.lecturer_name || "Unconfirmed")}</td>
+     <td><button onclick="hocAddCatalogue('${c.catalogue_id}')">Add to my class</button></td></tr>`).join("")}</table></div>`
+    : `<p class="muted">No courses of your department are set up at this level yet. Ask your HOD or the administrator to add them.</p>`;
+}
+async function hocAddCatalogue(cid) {
+  const r = await sb.rpc("hoc_add_catalogue_course", { p_class: me.hoc.class_profile_id, p_catalogue: cid });
+  flashMsg(r.error ? r.error.message : r.data, 8000);
+  if (!r.error) { loadHocAddList(); loadSaved(); }
+}
+
+function borrowSchool() {
+  const sid = $("bw-s").value;
+  $("bw-d").innerHTML = sid ? `<option value="">Choose a department</option>` + (window._bdeps || []).filter(d => d.school_id === sid).map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("") : `<option value="">Choose a school first</option>`;
+  borrowCourses();
+}
+async function borrowCourses() {
+  const sid = $("bw-s").value, did = $("bw-d").value, lvl = $("bw-l").value;
+  const sel = $("bw-c");
+  if (!sid) { sel.innerHTML = `<option value="">Choose a school first</option>`; return; }
+  const { data, error } = await sb.rpc("borrow_catalogue", { p_school: sid, p_dept: did || null, p_level: +lvl });
+  if (error) { sel.innerHTML = `<option value="">${esc(error.message)}</option>`; return; }
+  sel.innerHTML = (data && data.length) ? `<option value="">Choose a course</option>` + data.map(c => `<option value="${c.catalogue_id}">${esc(c.code)} ${esc(c.title)}${c.lecturer_name ? " (" + esc(c.lecturer_name) + ")" : ""}</option>`).join("")
+    : `<option value="">No courses for this choice</option>`;
+}
+function admFilterDepts() {
+  const sid = $("fl-s").value;
+  const deps = (window._adm.depts || []).filter(d => !sid || d.school_id === sid);
+  $("fl-d").innerHTML = `<option value="">All</option>` + deps.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("");
+}
+async function reverseBorrow(id) {
+  if (!confirm("Withdraw or revoke this request? The course will be removed from the class if it is approved.")) return;
+  const r = await sb.rpc("reverse_borrow", { p_request: id, p_note: null });
+  flashMsg(r.error ? r.error.message : r.data, 8000);
+  loadBorrow(); loadSaved();
+}
+
+/* Button response: every press gives visible feedback and blocks an accidental second press */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button");
+  if (!b || b.disabled || b.dataset.nolock !== undefined) return;
+  b.classList.add("busy");
+  setTimeout(() => { b.disabled = true; }, 0);
+  setTimeout(() => { b.disabled = false; b.classList.remove("busy"); }, 1200);
+});
 /* ---------- Start ---------- */
 (async () => {
   try {
