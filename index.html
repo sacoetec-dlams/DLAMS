@@ -2065,7 +2065,7 @@ async function admLoad() {
 async function renderAdminDash() {
   stopTimers();
   show(`<div class="bar"><div><h1>${esc(me.prof.full_name)}</h1><p class="muted">Administrator &middot; ${esc(me.prof.login_id)}</p></div>
-    <div class="actions"><button onclick="renderHome()">My HOC/CG dashboard</button><button onclick="signOut()">Sign out</button></div></div>
+    <div class="actions">${me.hoc ? '<button onclick="renderHome()">My HOC/CG dashboard</button>' : ''}<button onclick="signOut()">Sign out</button></div></div>
     <div class="shell"><nav class="side" aria-label="Administrator menu">
       <button id="nv-over" onclick="admSec('over')">Overview</button>
       <button id="nv-sch" onclick="admSec('sch')">Schools &amp; departments</button>
