@@ -397,6 +397,7 @@ function renderHoc() {
       <section id="sec-inbox"><div id="inb"></div></section>
     </div></div>`;
   sec(curSec);
+  loadRegisterRights();
   loadSaved(); loadPending(); startSessions(); loadRecords(); loadAddStudent(); loadPhoneRequests(); loadBorrow(); loadHocAddList(); loadPastLectures();
   if (isAdmin()) loadInboxCount();
   if (curSec === "admin") loadAdmin();
@@ -1498,7 +1499,7 @@ const tidyLists = root => root.querySelectorAll("h2").forEach(h => {
   while (n && !(n.nodeType === 1 && n.tagName === "H2")) { kids.push(n); n = n.nextSibling; }
   h.replaceWith(d); kids.forEach(k => d.appendChild(k));
 });
-new MutationObserver(() => { tidyLists($("app")); addPrintButtons($("app")); }).observe($("app"), { childList: true, subtree: true });
+new MutationObserver(() => { tidyLists($("app")); addPrintButtons($("app")); applyRegisterRestriction(); }).observe($("app"), { childList: true, subtree: true });
 
 function addPrintButtons(root) {
   root.querySelectorAll("table").forEach(t => {
@@ -3513,6 +3514,34 @@ async function setRegControl(pid, cid, on) {
   $("rc-m").textContent = r.error ? r.error.message : r.data;
 }
 
+/* Register controls for HOC/CG: hidden entirely, not just refused, when they do not have full register control */
+async function loadRegisterRights() {
+  if (!me || !me.hoc) { window._hocFull = null; return; }
+  const r = await sb.rpc("register_full_control", { p_class: me.hoc.class_profile_id });
+  window._hocFull = r.error ? false : r.data === true;
+  applyRegisterRestriction();
+}
+function applyRegisterRestriction() {
+  const restricted = !!(me && me.hoc && window._hocFull === false);
+  const keepLabel = /^(print|show|start|download|sign out|my hoc|inbox|view|back)/i;
+  // the register controls: marking, removing, pausing, stopping, finalising, editing, late marking, offline marking, past lectures
+  document.querySelectorAll("[data-rr]").forEach(el => { el.style.display = ""; el.removeAttribute("data-rr"); });
+  if (!restricted) return;
+  ["sec-attendance", "sec-records"].forEach(id => {
+    const sec = document.getElementById(id); if (!sec) return;
+    sec.querySelectorAll("button").forEach(b => {
+      if (keepLabel.test(b.textContent.trim())) return;
+      if (b.closest("#trendbox")) return;
+      b.style.display = "none"; b.setAttribute("data-rr", "1");
+    });
+    sec.querySelectorAll("input[type=checkbox]").forEach(c => {
+      c.style.display = "none"; c.setAttribute("data-rr", "1");
+    });
+  });
+  ["late", "fedit", "sec-offline", "pastbox"].forEach(id => {
+    const el = document.getElementById(id); if (el) { el.style.display = "none"; el.setAttribute("data-rr", "1"); }
+  });
+}
 /* ---------- Start ---------- */
 (async () => {
   try {
