@@ -3326,12 +3326,19 @@ async function admAddCourseNew() {
 /* HOC/CG: the department's courses at their level, added from the list */
 async function loadHocAddList() {
   const box = $("hocadd"); if (!box || !me.hoc) return;
+  await sb.rpc("link_general_for_class", { p_class: me.hoc.class_profile_id });   /* general courses are added to the class automatically */
   const { data, error } = await sb.rpc("hoc_department_catalogue", { p_class: me.hoc.class_profile_id });
   if (error) { box.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
-  box.innerHTML = (data && data.length) ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Lecturer</th><th></th></tr>${data.map(c =>
+  const gen = await sb.rpc("hoc_general_courses", { p_class: me.hoc.class_profile_id });
+  const genRows = gen.data || [];
+  const genHtml = genRows.length ? `<h3 style="margin-top:12px">General courses for your level</h3>
+    <p class="muted">Taken by every student at your level. They are added to your class automatically; you do not add them.</p>
+    <div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Set by</th></tr>${genRows.map(g =>
+      `<tr><td>${esc(g.course_code)}</td><td>${esc(g.course_title)}</td><td>${esc(g.host_dept)}</td></tr>`).join("")}</table></div>` : "";
+  box.innerHTML = ((data && data.length) ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Lecturer</th><th></th></tr>${data.map(c =>
     `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${esc(c.lecturer_name || "Unconfirmed")}</td>
      <td><button onclick="hocAddCatalogue('${c.catalogue_id}')">Add to my class</button></td></tr>`).join("")}</table></div>`
-    : `<p class="muted">No courses of your department are set up at this level yet. Ask your HOD or the administrator to add them.</p>`;
+    : `<p class="muted">No courses of your department are set up at this level yet. Ask your HOD or the administrator to add them.</p>`) + genHtml;
 }
 async function hocAddCatalogue(cid) {
   const r = await sb.rpc("hoc_add_catalogue_course", { p_class: me.hoc.class_profile_id, p_catalogue: cid });
