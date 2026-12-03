@@ -941,6 +941,9 @@ async function loadSessions() {
     (a || []).forEach(r => (fresh[r.session_id] = fresh[r.session_id] || []).push(r));
   }
   attRows = fresh;   /* one complete copy at a time, so overlapping refreshes cannot double the rows */
+  const waitFresh = {};
+  for (const s of (sessions || [])) { const w = await sb.rpc("session_pending", { p_session: s.id }); waitFresh[s.id] = w.data || []; }
+  pendingFor = waitFresh;
 }
 
 function ctlHtml(s) {
@@ -975,7 +978,11 @@ function liveHtml(s) {
   const asst = rows.filter(r => r.method === "assisted").length;
   const have = new Set(rows.map(r => r.student_id)), t = (ticks[s.id] = ticks[s.id] || new Set());
   const others = (rosters[s.course_id] || []).filter(r => !have.has(r.student_id));
-  return `<p style="margin-top:14px"><strong>${rows.length} present</strong>${asst ? " (" + asst + " marked by hand)" : ""}</p>
+  const waiting = (pendingFor[s.id] || []);
+  const waitingHtml = waiting.length ? `<p style="margin-top:10px"><strong>Waiting for approval (${waiting.length})</strong></p>
+    <div class="wrap"><table>${waiting.map(w => `<tr><td>${esc(w.full_name)}</td><td>${esc(w.login_id)}</td>
+      <td><span class="flag">WAITING FOR APPROVAL</span></td></tr>`).join("")}</table></div>` : "";
+  return `${waitingHtml}<p style="margin-top:14px"><strong>${rows.length} present</strong>${asst ? " (" + asst + " marked by hand)" : ""}</p>
     ${rows.length ? `<div class="wrap"><table>${rows.map(r => `<tr><td>${esc(r.profiles && r.profiles.full_name)}</td><td>${esc(r.profiles && r.profiles.login_id)}</td>
       <td>${r.method === "assisted" ? '<span class="flag">Marked by hand</span>' : ""}</td>
       <td><button onclick="removeAtt('${s.id}','${r.student_id}')">Remove</button></td></tr>`).join("")}</table></div>` : ""}
@@ -1002,6 +1009,7 @@ function clock() {
   if (sig() !== sigNow) drawSessions();
 }
 let pollBusy = false;
+let pendingFor = {};
 async function poll() {
   if (pollBusy) return;            /* skip this tick if the last refresh has not finished */
   pollBusy = true;
@@ -1030,7 +1038,15 @@ const cancelSession = id => confirm("Cancel this session?") && run("cancel_sessi
 const removeAtt = (sid, pid) => confirm("Take this student off the list?") && run("remove_attendance", { p_session: sid, p_student: pid });
 async function markTicked(sid) {
   const ids = [...(ticks[sid] || [])]; if (!ids.length) { gmsg(false, "Tick at least one student first."); return; }
-  if (await run("mark_assisted_many", { p_session: sid, p_students: ids }, ids.length + " student(s) marked present.")) ticks[sid] = new Set();
+  const r = await sb.rpc("mark_assisted_many", { p_session: sid, p_students: ids });
+  if (r.error) { gmsg(false, r.error.message); await poll(); return; }
+  // Say exactly what happened: recorded now, or sent to the lecturer for approval
+  const got = await sb.from("attendance").select("student_id").eq("session_id", sid).in("student_id", ids);
+  const recorded = (got.data || []).length;
+  const waiting = Math.max(0, ids.length - recorded);
+  gmsg(true, recorded + " recorded now. " + waiting + " sent to the lecturer for approval" + (waiting ? " (they will show as present once approved)." : "."));
+  ticks[sid] = new Set();
+  await poll();
 }
 async function activate(id) {
   try { const pos = await getPos();
