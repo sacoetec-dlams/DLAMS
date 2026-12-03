@@ -3229,17 +3229,13 @@ function admFilterPanel() {
 }
 async function admFindCourses() {
   const v = id => $(id).value;
-  const r = await sb.rpc("admin_courses_filtered", { p_school: v("fl-s") || null, p_dept: v("fl-d") || null, p_mode: v("fl-m") || null,
-    p_level: v("fl-l") ? +v("fl-l") : null, p_audience: v("fl-a") || null });
+  const r = await sb.rpc("admin_offerings_filtered", { p_school: v("fl-s") || null, p_dept: v("fl-d") || null, p_level: v("fl-l") ? +v("fl-l") : null });
   if (r.error) { flashMsg(r.error.message, 8000); return; }
   const rows = r.data || [];
-  window._tools = Object.assign(window._tools || {}, { courses: rows.map(x => ({ course_id: x.course_id, course_code: x.course_code,
-    course_title: x.course_title, level: x.level, study_mode: x.study_mode, audience: x.audience, lecturer_name: x.lecturer_name,
-    host_dept: x.owner_dept, class_label: x.class_dept + ", " + x.level + " Level" })) });
-  $("fl-out").innerHTML = rows.length ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Class department</th><th>Level</th><th>Mode</th><th>Who takes it</th><th>Lecturer</th><th>Owner</th><th></th></tr>${rows.map(x =>
-    `<tr><td>${esc(x.course_code)}</td><td>${esc(x.course_title)}</td><td>${esc(x.class_dept)}</td><td>${x.level}</td><td>${esc(x.study_mode)}</td><td>${esc(AUDS[x.audience] || x.audience)}</td><td>${esc(x.lecturer_name)}</td><td>${esc(x.owner_dept || "")}</td>
-     <td><button class="icon" aria-label="Edit course" title="Edit" onclick="admEdit('${x.course_id}')">&#9998;</button></td></tr>
-     <tr><td colspan="9" id="ed-${x.course_id}"></td></tr>`).join("")}</table></div>` : `<p class="muted">No courses match these choices.</p>`;
+  $("fl-out").innerHTML = rows.length ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Level</th><th>Owning department</th><th>School</th><th>Session</th><th>Semester</th></tr>${rows.map(x =>
+    `<tr><td>${esc(x.course_code)}</td><td>${esc(x.course_title)}</td><td>${x.level}</td><td>${esc(x.owner_dept)}</td><td>${esc(x.owner_school)}</td><td>${esc(x.session)}</td><td>${esc(x.semester)}</td></tr>`).join("")}</table></div>
+    <p class="muted">To change a course's owning department, use Shared course offerings above.</p>`
+    : `<p class="muted">No courses match these choices.</p>`;
 }
 
 /* Borrowing: a class requests a course owned by another department; the owning department decides */
