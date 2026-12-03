@@ -1836,8 +1836,8 @@ async function toolAddCourse() {
     depts = Array.from(document.querySelectorAll('#ac-targets input[id^="tg-"]')).filter(x => x.checked).map(x => x.id.slice(3));
     if (!depts.length) { out.className = "err"; out.textContent = "Tick at least one department that takes this course."; return; }
   }
-  const r = await sb.rpc("add_course_as_leader", { p_dept: owner, p_level: +$("ac-l").value, p_mode: $("ac-m").value,
-    p_code: $("ac-c").value, p_title: $("ac-t").value, p_login: login, p_depts: depts });
+  const r = await sb.rpc("add_offering_full", { p_dept: owner, p_code: $("ac-c").value, p_title: $("ac-t").value,
+    p_level: +$("ac-l").value, p_session: "2026/2027", p_sem: "first", p_login: login || null });
   if (r.error) { out.className = "err"; out.textContent = r.error.message; return; }
   out.className = "ok"; out.textContent = r.data;
   setTimeout(loadStaffTools, 900);
@@ -3316,8 +3316,8 @@ async function admAddLecturerInline() {
 }
 async function admAddCourseNew() {
   const out = $("ac2-m2");
-  const r = await sb.rpc("add_course_as_leader", { p_dept: $("ac2-d").value, p_level: +$("ac2-l").value, p_mode: $("ac2-m").value,
-    p_code: $("ac2-c").value, p_title: $("ac2-t").value, p_login: $("ac2-lec").value });
+  const r = await sb.rpc("add_offering_full", { p_dept: $("ac2-d").value, p_code: $("ac2-c").value, p_title: $("ac2-t").value,
+    p_level: +$("ac2-l").value, p_session: "2026/2027", p_sem: "first", p_login: $("ac2-lec").value || null });
   out.className = r.error ? "err" : "ok";
   out.textContent = r.error ? r.error.message : r.data;
   if (!r.error) admSec("crs");
@@ -3327,7 +3327,7 @@ async function admAddCourseNew() {
 async function loadHocAddList() {
   const box = $("hocadd"); if (!box || !me.hoc) return;
   await sb.rpc("link_general_for_class", { p_class: me.hoc.class_profile_id });   /* general courses are added to the class automatically */
-  const { data, error } = await sb.rpc("hoc_department_catalogue", { p_class: me.hoc.class_profile_id });
+  const { data, error } = await sb.rpc("hoc_department_offerings", { p_class: me.hoc.class_profile_id });
   if (error) { box.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
   const gen = await sb.rpc("hoc_general_courses", { p_class: me.hoc.class_profile_id });
   const genRows = gen.data || [];
@@ -3336,9 +3336,14 @@ async function loadHocAddList() {
     <div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Set by</th></tr>${genRows.map(g =>
       `<tr><td>${esc(g.course_code)}</td><td>${esc(g.course_title)}</td><td>${esc(g.host_dept)}</td></tr>`).join("")}</table></div>` : "";
   box.innerHTML = ((data && data.length) ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Lecturer</th><th></th></tr>${data.map(c =>
-    `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${esc(c.lecturer_name || "Unconfirmed")}</td>
-     <td><button onclick="hocAddCatalogue('${c.catalogue_id}')">Add to my class</button></td></tr>`).join("")}</table></div>`
+    `<tr><td>${esc(c.course_code)}</td><td>${esc(c.course_title)}</td><td>${esc(c.lecturer_name || "Not yet allocated")}</td>
+     <td><button onclick="hocAddOffering('${c.offering_id}')">Add to my class</button></td></tr>`).join("")}</table></div>`
     : `<p class="muted">No courses of your department are set up at this level yet. Ask your HOD or the administrator to add them.</p>`) + genHtml;
+}
+async function hocAddOffering(oid) {
+  const r = await sb.rpc("hoc_add_offering", { p_class: me.hoc.class_profile_id, p_offering: oid });
+  flashMsg(r.error ? r.error.message : r.data, 8000);
+  if (!r.error) { loadHocAddList(); loadSaved(); }
 }
 async function hocAddCatalogue(cid) {
   const r = await sb.rpc("hoc_add_catalogue_course", { p_class: me.hoc.class_profile_id, p_catalogue: cid });
