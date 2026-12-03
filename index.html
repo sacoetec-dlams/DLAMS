@@ -3366,7 +3366,17 @@ async function loadPastLectures() {
   const rangeNote = bf.enabled && bf.from_date ? "Lectures can be recorded from " + bf.from_date + " onwards." : "Only the last 14 days can be recorded.";
   const inbox = (await sb.rpc("past_lecture_inbox")).data || [];
   const waiting = inbox.filter(x => !x.mine), mine = inbox.filter(x => x.mine);
-  box.innerHTML = `<h2 style="margin-top:8px">Record a past lecture</h2>
+  const marks = (await sb.rpc("pending_marks_for_lecturer")).data || [];
+  const marksHtml = marks.length ? `<div class="panel"><strong>Manual marks waiting for your approval (${marks.length})</strong>
+    <p class="muted">Marked by the HOC/CG or an assistant. Nothing is recorded until you approve it.</p>
+    <div class="wrap"><table><tr><th>Course</th><th>Student</th><th>Marked by</th><th>When</th><th></th></tr>${marks.map(x =>
+      `<tr><td>${esc(x.course_code)}</td><td>${esc(x.student_name)} (${esc(x.student_login)})</td><td>${esc(x.marked_by_name || "")}</td>
+       <td>${new Date(x.marked_at).toLocaleString("en-GB")}</td>
+       <td style="white-space:nowrap"><button class="primary" onclick="decideMarks(true, [${x.pending_id}])">Approve</button>
+       <button onclick="decideMarks(false, [${x.pending_id}])">Reject</button></td></tr>`).join("")}</table></div>
+    <div class="actions"><button class="primary" onclick="decideMarks(true, null)">Approve all</button><button onclick="decideMarks(false, null)">Reject all</button></div>
+    <p id="pm-m" role="status"></p></div>` : "";
+  box.innerHTML = `${marksHtml}<h2 style="margin-top:8px">Record a past lecture</h2>
     <div class="panel"><p class="muted">For a lecture that already happened, from the paper register. It counts only after the other person countersigns it. ${rangeNote}</p>
       ${courses.length ? `<div class="fields">
         <div><label for="pl-d">Date of the lecture</label><input id="pl-d" type="date" min="${iso(min)}" max="${iso(today)}"></div>
@@ -3500,13 +3510,20 @@ async function loadRegControl() {
   loadHocRestriction();
   const cid = $("rc-c").value, box = $("rc-list");
   if (!cid) { box.innerHTML = ""; return; }
+  const pol = await sb.rpc("get_class_policy", { p_class: cid });
+  const policyHtml = `<label class="check" style="margin:8px 0"><input type="checkbox" id="rc-policy" ${pol.data !== false ? "checked" : ""} onchange="setClassPolicy('${cid}', this.checked)"> HOC/CG manual marks wait for the lecturer's approval (off: recorded automatically)</label>`;
   const r = await sb.rpc("register_control_people", { p_class: cid });
   if (r.error) { box.innerHTML = `<p class="err">${esc(r.error.message)}</p>`; return; }
   const rows = r.data || [];
-  box.innerHTML = rows.length ? `<div class="wrap"><table><tr><th>Full control</th><th>Name</th><th>Login</th><th>Role</th></tr>${rows.map(x =>
+  box.innerHTML = policyHtml + (rows.length ? `<div class="wrap"><table><tr><th>Full control</th><th>Name</th><th>Login</th><th>Role</th></tr>${rows.map(x =>
     `<tr><td><input type="checkbox" ${x.has_control ? "checked" : ""} onchange="setRegControl('${x.profile_id}', '${cid}', this.checked)"></td>
      <td>${esc(x.full_name)}</td><td>${esc(x.login_id)}</td><td>${esc(x.role)}</td></tr>`).join("")}</table></div>`
-    : `<p class="muted">No HOC/CG or assistants in this class yet.</p>`;
+    : `<p class="muted">No HOC/CG or assistants in this class yet.</p>`);
+}
+async function setClassPolicy(cid, on) {
+  const r = await sb.rpc("set_class_policy", { p_class: cid, p_needs: on });
+  $("rc-m").className = r.error ? "err" : "ok";
+  $("rc-m").textContent = r.error ? r.error.message : r.data;
 }
 async function setRegControl(pid, cid, on) {
   const r = await sb.rpc("set_register_control", { p_profile: pid, p_class: cid, p_on: on });
@@ -3523,14 +3540,14 @@ async function loadRegisterRights() {
 }
 function applyRegisterRestriction() {
   const restricted = !!(me && me.hoc && window._hocFull === false);
-  const keepLabel = /^(print|show|start|download|sign out|my hoc|inbox|view|back)/i;
+  const hideLabel = /(remove|edit|correct|delete|restore|unmark|finalised)/i;
   // the register controls: marking, removing, pausing, stopping, finalising, editing, late marking, offline marking, past lectures
   document.querySelectorAll("[data-rr]").forEach(el => { el.style.display = ""; el.removeAttribute("data-rr"); });
   if (!restricted) return;
   ["sec-attendance", "sec-records"].forEach(id => {
     const sec = document.getElementById(id); if (!sec) return;
     sec.querySelectorAll("button").forEach(b => {
-      if (keepLabel.test(b.textContent.trim())) return;
+      if (!hideLabel.test(b.textContent.trim())) return;
       if (b.closest("#trendbox")) return;
       b.style.display = "none"; b.setAttribute("data-rr", "1");
     });
@@ -3538,10 +3555,23 @@ function applyRegisterRestriction() {
       c.style.display = "none"; c.setAttribute("data-rr", "1");
     });
   });
-  ["late", "fedit", "sec-offline", "pastbox"].forEach(id => {
+  ["fedit"].forEach(id => {
     const el = document.getElementById(id); if (el) { el.style.display = "none"; el.setAttribute("data-rr", "1"); }
   });
 }
+/* Lecturer: approve or reject manual marks sent by the HOC/CG or assistants */
+async function decideMarks(approve, ids) {
+  let list = ids;
+  if (!list) {
+    const r = await sb.rpc("pending_marks_for_lecturer");
+    list = (r.data || []).map(x => x.pending_id);
+  }
+  if (!list.length) return;
+  const r = await sb.rpc("decide_pending_marks", { p_ids: list, p_approve: approve });
+  flashMsg(r.error ? r.error.message : r.data, 8000);
+  loadPastLectures();
+}
+
 /* ---------- Start ---------- */
 (async () => {
   try {
