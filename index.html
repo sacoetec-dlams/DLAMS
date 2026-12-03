@@ -2273,6 +2273,7 @@ async function admReply(id) {
 }
 async function admSettings(m) {
   const A = window._adm;
+  setTimeout(loadHocRestriction, 0);
   m.innerHTML = `${regControlPanel()}<h2>This device</h2><div class="panel"><p class="muted">Press this on the phone or laptop you use as administrator, so DLAMS never ties a student account to it. Each browser counts as its own device; a private window is a different device.</p>
     <div class="fields"><div class="wide"><label for="dev-l">Name for this device</label><input id="dev-l" placeholder="Admin phone"></div></div>
     <div class="actions"><button class="primary" onclick="admMarkDevice()">Mark this device</button></div><p id="dev-m" role="status"></p></div>
@@ -3482,9 +3483,20 @@ function regControlPanel() {
     <p class="muted">By default, HOC/CG and assistants see only the QR code and the class code. Choose here who has full control of a class's register: manual marking, removing students, editing a finalised register, and pausing or finalising a lecture.</p>
     <div class="fields"><div class="wide"><label for="rc-c">Class</label><select id="rc-c" onchange="loadRegControl()"><option value="">Choose a class</option>${
       (A.classes || []).map(c => `<option value="${c.id}">${esc(c.programme || "")} - ${esc(String(c.level))} Level, ${esc(c.session || "")}</option>`).join("")}</select></div></div>
+    <label class="check" style="margin:8px 0"><input type="checkbox" id="rc-switch" onchange="setHocRestriction(this.checked)"> Restrict HOC/CG register control (on: only people you grant above; off: all HOC/CG have full control). Lecturers always have full control.</label>
     <div id="rc-list" style="margin-top:8px"></div><p id="rc-m" role="status"></p></div>`;
 }
+async function loadHocRestriction() {
+  const r = await sb.rpc("get_hoc_restriction");
+  if ($("rc-switch")) $("rc-switch").checked = r.data === true;
+}
+async function setHocRestriction(on) {
+  const r = await sb.rpc("set_hoc_restriction", { p_on: on });
+  $("rc-m").className = r.error ? "err" : "ok";
+  $("rc-m").textContent = r.error ? r.error.message : r.data;
+}
 async function loadRegControl() {
+  loadHocRestriction();
   const cid = $("rc-c").value, box = $("rc-list");
   if (!cid) { box.innerHTML = ""; return; }
   const r = await sb.rpc("register_control_people", { p_class: cid });
