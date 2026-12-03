@@ -3551,9 +3551,6 @@ function applyRegisterRestriction() {
       if (b.closest("#trendbox")) return;
       b.style.display = "none"; b.setAttribute("data-rr", "1");
     });
-    sec.querySelectorAll("input[type=checkbox]").forEach(c => {
-      c.style.display = "none"; c.setAttribute("data-rr", "1");
-    });
   });
   ["fedit"].forEach(id => {
     const el = document.getElementById(id); if (el) { el.style.display = "none"; el.setAttribute("data-rr", "1"); }
