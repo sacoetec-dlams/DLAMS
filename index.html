@@ -2249,6 +2249,10 @@ async function cpAdd() {
 async function cpLoad() {
   const box = $("cp-list"); if (!box) return;
   const v = id => $(id).value;
+  if (!v("cp-fs") || !v("cp-fd") || !v("cp-fl")) {
+    box.innerHTML = `<p class="muted">Choose a school, a department and a level to see its courses.</p>`;
+    return;
+  }
   const r = await sb.rpc("course_list", { p_school: v("cp-fs") || null, p_dept: v("cp-fd") || null, p_level: v("cp-fl") ? +v("cp-fl") : null });
   if (r.error) { box.innerHTML = `<p class="err">${esc(r.error.message)}</p>`; return; }
   const rows = r.data || [];
