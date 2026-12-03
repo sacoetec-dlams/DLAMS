@@ -2235,11 +2235,23 @@ async function admCourses(m) {
     <label class="check"><input type="checkbox" id="al-inv" onchange="allocInviteToggle()"> Invite a lecturer from another school or department</label>
     <div class="actions"><button class="primary" onclick="allocSubmit()">Allocate</button></div>
     <p id="al-m" role="status"></p></div>
+    <h2>Shared course offerings</h2>
+    <div class="panel"><p class="muted">Each course is taught once per semester, to every department that takes it. Choose the owning department and press Move. Classes and records are not changed.</p>
+      <div class="fields">
+        <div><label for="of-d">Owning department</label><select id="of-d"><option value="">Choose a department</option>${(window._adm.depts || []).map(d => `<option value="${d.id}">${esc(schoolOf(d))} - ${esc(d.name)}</option>`).join("")}</select></div>
+        <div><label for="of-lv">Level</label><select id="of-lv"><option value="200">200 Level</option><option value="300">300 Level</option><option value="400">400 Level</option><option value="100">100 (carry-over)</option></select></div>
+        <div><label for="of-cd">Course code</label><input id="of-cd" placeholder="ENG 301"></div>
+        <div class="wide"><label for="of-tt">Course title</label><input id="of-tt"></div>
+        <div><label for="of-ss">Session</label><input id="of-ss" value="2026/2027"></div>
+        <div><label for="of-sm">Semester</label><input id="of-sm" value="first"></div>
+      </div>
+      <div class="actions"><button class="primary" onclick="addOffering()">Add shared course</button></div>
+      <div id="offer-box"></div><p id="offer-m" role="status"></p></div>
     <h2>Course catalogue</h2>
     ${(cat.data || []).length ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Owning department</th><th>Type</th></tr>${cat.data.map(c =>
       `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${esc(c.owner_dept || "")}</td><td>${c.is_general ? "General" : "Departmental"}</td></tr>`).join("")}</table></div>`
       : `<p class="muted">The catalogue is empty.</p>`}`;
-  allocDepts(); allocCourses();
+  allocDepts(); allocCourses(); loadOfferings();
 }
 
 function admStudents(m) {
@@ -3595,6 +3607,34 @@ async function markOne(sid, pid, name) {
   gmsg(true, recorded ? name + " is marked present." : name + " is WAITING FOR APPROVAL. The lecturer will decide.");
   await poll();
 }
+/* Shared course offerings: the administrator can move a course to another owning department at any time */
+async function loadOfferings() {
+  const box = $("offer-box"); if (!box) return;
+  const r = await sb.rpc("list_offerings");
+  if (r.error) { box.innerHTML = `<p class="err">${esc(r.error.message)}</p>`; return; }
+  const rows = r.data || [];
+  const depts = window._adm.depts || [];
+  box.innerHTML = rows.length ? `<div class="wrap"><table><tr><th>Code</th><th>Title</th><th>Level</th><th>Owning department</th><th></th></tr>${rows.map(o =>
+    `<tr><td>${esc(o.course_code)}</td><td>${esc(o.course_title)}</td><td>${o.level}</td>
+     <td><select id="of-${o.offering_id}">${depts.map(d => `<option value="${d.id}" ${d.id === o.owner_dept_id ? "selected" : ""}>${esc(schoolOf(d))} - ${esc(d.name)}</option>`).join("")}</select></td>
+     <td><button onclick="moveOffering('${o.offering_id}')">Move</button></td></tr>`).join("")}</table></div>`
+    : `<p class="muted">No shared offerings yet. They are created when the college's courses are set up.</p>`;
+}
+async function moveOffering(id) {
+  const r = await sb.rpc("change_offering_owner", { p_offering: id, p_dept: $("of-" + id).value });
+  $("offer-m").className = r.error ? "err" : "ok";
+  $("offer-m").textContent = r.error ? r.error.message : r.data;
+  if (!r.error) loadOfferings();
+}
+
+async function addOffering() {
+  const r = await sb.rpc("add_offering", { p_dept: $("of-d").value, p_code: $("of-cd").value, p_title: $("of-tt").value,
+    p_level: +$("of-lv").value, p_session: $("of-ss").value, p_sem: $("of-sm").value });
+  $("offer-m").className = r.error ? "err" : "ok";
+  $("offer-m").textContent = r.error ? r.error.message : r.data;
+  if (!r.error) { $("of-cd").value = ""; $("of-tt").value = ""; loadOfferings(); }
+}
+
 /* ---------- Start ---------- */
 (async () => {
   try {
