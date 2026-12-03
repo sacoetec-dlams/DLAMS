@@ -1709,6 +1709,7 @@ async function loadStaffTools() {
     <div class="fields">
       ${deanScope ? `${pickerHtml("ac", normDepts(depts), toolOwnerChanged)}`
                   : `<input type="hidden" id="ac-d" value="${depts[0] ? depts[0].dept_id : ""}">`}
+      <div><label for="ac-type">Type of course</label><select id="ac-type"><option value="departmental">Departmental course</option><option value="general">General course (School of Education only)</option></select></div>
       <div><label for="ac-l">Level</label><select id="ac-l" onchange="toolOwnerChanged()">${levelOpts}</select></div>
       <div><label for="ac-m">Study mode</label><select id="ac-m" onchange="toolOwnerChanged()">${modeOpts}</select></div>
       <div><label for="ac-c">Course code</label><input id="ac-c" placeholder="ENT 211"></div>
@@ -1836,8 +1837,9 @@ async function toolAddCourse() {
     depts = Array.from(document.querySelectorAll('#ac-targets input[id^="tg-"]')).filter(x => x.checked).map(x => x.id.slice(3));
     if (!depts.length) { out.className = "err"; out.textContent = "Tick at least one department that takes this course."; return; }
   }
-  const r = await sb.rpc("add_offering_full", { p_dept: owner, p_code: $("ac-c").value, p_title: $("ac-t").value,
-    p_level: +$("ac-l").value, p_session: "2026/2027", p_sem: "first", p_login: login || null });
+  const r = await sb.rpc("add_course_form", { p_type: $("ac-type") ? $("ac-type").value : "departmental", p_dept: owner,
+    p_level: +$("ac-l").value, p_mode: $("ac-m") ? $("ac-m").value : "degree", p_code: $("ac-c").value, p_title: $("ac-t").value,
+    p_session: "2026/2027", p_sem: "first", p_login: login || null });
   if (r.error) { out.className = "err"; out.textContent = r.error.message; return; }
   out.className = "ok"; out.textContent = r.data;
   setTimeout(loadStaffTools, 900);
@@ -2208,6 +2210,7 @@ async function admCourses(m) {
   const A = window._adm;
   m.innerHTML = `<h2>Add a course</h2>
     <div class="panel"><div class="fields">
+      <div><label for="ac2-type">Type of course</label><select id="ac2-type"><option value="departmental">Departmental course</option><option value="general">General course (School of Education only)</option></select></div>
       <div><label for="ac2-s">School</label><select id="ac2-s" onchange="admCourseSchool()"><option value="">Choose a school</option>${A.schools.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div>
       <div><label for="ac2-d">Department</label><select id="ac2-d" onchange="admCourseDept()"><option value="">Choose a school first</option></select></div>
       <div><label for="ac2-m">Study mode</label><select id="ac2-m"><option value="degree">Degree</option></select></div>
@@ -3316,8 +3319,9 @@ async function admAddLecturerInline() {
 }
 async function admAddCourseNew() {
   const out = $("ac2-m2");
-  const r = await sb.rpc("add_offering_full", { p_dept: $("ac2-d").value, p_code: $("ac2-c").value, p_title: $("ac2-t").value,
-    p_level: +$("ac2-l").value, p_session: "2026/2027", p_sem: "first", p_login: $("ac2-lec").value || null });
+  const r = await sb.rpc("add_course_form", { p_type: $("ac2-type").value, p_dept: $("ac2-d").value, p_level: +$("ac2-l").value,
+    p_mode: $("ac2-m").value || "degree", p_code: $("ac2-c").value, p_title: $("ac2-t").value,
+    p_session: "2026/2027", p_sem: "first", p_login: $("ac2-lec").value || null });
   out.className = r.error ? "err" : "ok";
   out.textContent = r.error ? r.error.message : r.data;
   if (!r.error) admSec("crs");
