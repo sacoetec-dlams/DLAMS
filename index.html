@@ -977,8 +977,9 @@ function liveHtml(s) {
   const rows = (attRows[s.id] || []).filter(r => r.status === "present");
   const asst = rows.filter(r => r.method === "assisted").length;
   const have = new Set(rows.map(r => r.student_id)), t = (ticks[s.id] = ticks[s.id] || new Set());
-  const others = (rosters[s.course_id] || []).filter(r => !have.has(r.student_id));
   const waiting = (pendingFor[s.id] || []);
+  const waitingIds = new Set(waiting.map(w => w.student_id));
+  const others = (rosters[s.course_id] || []).filter(r => !have.has(r.student_id) && !waitingIds.has(r.student_id));
   const waitingHtml = waiting.length ? `<p style="margin-top:10px"><strong>Waiting for approval (${waiting.length})</strong></p>
     <div class="wrap"><table>${waiting.map(w => `<tr><td>${esc(w.full_name)}</td><td>${esc(w.login_id)}</td>
       <td><span class="flag">WAITING FOR APPROVAL</span></td></tr>`).join("")}</table></div>` : "";
@@ -987,9 +988,9 @@ function liveHtml(s) {
       <td>${r.method === "assisted" ? '<span class="flag">Marked by hand</span>' : ""}</td>
       <td><button onclick="removeAtt('${s.id}','${r.student_id}')">Remove</button></td></tr>`).join("")}</table></div>` : ""}
     <details ${opens.has(s.id) ? "open" : ""} ontoggle="toggleOpen('${s.id}', this.open)"><summary>Mark students who are in the room but could not scan</summary>
-      ${others.length ? others.map(p => `<label class="check"><input type="checkbox" ${t.has(p.student_id) ? "checked" : ""} onchange="tick('${s.id}','${p.student_id}',this.checked)">
-        ${esc(p.full_name)} (${esc(p.login_id)})${p.kind !== "core" ? " - extra" : ""}</label>`).join("") + `<div class="actions"><button class="primary" onclick="markTicked('${s.id}')">Mark ticked students present</button></div>`
-        : `<p class="muted">Everyone enrolled in this course is already on the list.</p>`}
+      ${others.length ? `<div class="wrap"><table>${others.map(p => `<tr><td>${esc(p.full_name)}</td><td>${esc(p.login_id)}</td>${p.kind !== "core" ? "<td>extra</td>" : "<td></td>"}
+        <td><button class="primary" onclick="markOne('${s.id}','${p.student_id}','${esc(p.full_name).replace(/'/g, "")}')">Mark</button></td></tr>`).join("")}</table></div>`
+        : `<p class="muted">Everyone enrolled in this course is already on the list or waiting for approval.</p>`}
     </details>`;
 }
 
@@ -3585,6 +3586,15 @@ async function decideMarks(approve, ids) {
   loadPastLectures();
 }
 
+/* Mark one student present by hand: recorded at once for the HOC/CG and assistants, otherwise waiting for approval */
+async function markOne(sid, pid, name) {
+  const r = await sb.rpc("mark_assisted_many", { p_session: sid, p_students: [pid] });
+  if (r.error) { gmsg(false, r.error.message); await poll(); return; }
+  const got = await sb.from("attendance").select("student_id").eq("session_id", sid).eq("student_id", pid);
+  const recorded = (got.data || []).length > 0;
+  gmsg(true, recorded ? name + " is marked present." : name + " is WAITING FOR APPROVAL. The lecturer will decide.");
+  await poll();
+}
 /* ---------- Start ---------- */
 (async () => {
   try {
