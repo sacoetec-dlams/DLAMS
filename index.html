@@ -3728,7 +3728,7 @@ async function loadLinkedCourses() {
   const r = await sb.rpc("hoc_class_courses", { p_class: me.hoc.class_profile_id });
   if (r.error) { box.innerHTML = `<p class="err">${esc(r.error.message)}</p>`; return; }
   const rows = r.data || [];
-  box.innerHTML = rows.length ? `<div class="panel wrap"><table><tr><th>Code</th><th>Title</th><th>Owning department</th><th>Lecturer</th><th>Students in your class</th><th>Carry-over</th></tr>${rows.map(c =>
+  box.innerHTML = rows.length ? `<div class="panel wrap"><table><tr><th>Code</th><th>Title</th><th>Owning department</th><th>Lecturer</th><th>Students taking it</th><th>Carry-over</th></tr>${rows.map(c =>
     `<tr><td>${esc(c.course_code)}</td><td>${esc(c.course_title)}</td><td>${esc(c.owner_dept)}</td><td>${esc(c.lecturer_name)}</td>
      <td>${c.students_in_class}</td><td>${c.carryover_in_class}</td></tr>`).join("")}</table></div>`
     : `<p class="panel">No courses are linked to your class yet.</p>`;
