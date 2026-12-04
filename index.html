@@ -1406,7 +1406,7 @@ async function loadStaffCourses() {
     : window._myCourses.length ? `<div class="panel wrap"><table><tr><th>Code</th><th>Title</th><th>Department</th><th>Status</th></tr>${window._myCourses.map(c =>
         `<tr><td>${esc(c.course_code)}</td><td>${esc(c.course_title)}</td><td>${cos(c)}</td><td>${c.lecturer_flagged_at ? '<span class="flag">Flagged</span>' : "Assigned"} <button onclick="startLecture('${c.id}')">Start lecture</button> ${c.class_profiles && c.class_profiles.level === 100 ? `<button onclick="openCoordinator('${c.id}')">Coordinator</button>` : ""}<div id="co-${c.id}"></div></td></tr>`).join("")}</table></div>`
     : `<p class="panel">No courses have been assigned to you yet. The HOC/CG of the class assigns them.</p>`);
-  drawStaffCreate(); loadRegisters(); startSessions(); loadCourseEditor();
+  drawStaffCreate(); loadRegisters(); startSessions(); loadCourseEditor(); loadOfferingStart();
 }
 
 function drawStaffCreate() {
@@ -3657,6 +3657,61 @@ async function addOffering() {
   $("offer-m").className = r.error ? "err" : "ok";
   $("offer-m").textContent = r.error ? r.error.message : r.data;
   if (!r.error) { $("of-cd").value = ""; $("of-tt").value = ""; loadOfferings(); }
+}
+
+/* Lecturer's Registers, on the shared course offerings: one register per course, every student labelled by route and department */
+async function loadRegisters() {
+  const r = await sb.rpc("lecturer_offerings");
+  const rows = r.data || [];
+  const box = $("sec-records");
+  if (!box) return;
+  box.innerHTML = `<h2 style="margin-top:8px">Registers</h2>` + (rows.length
+    ? `<div class="panel"><label for="regc">Course</label><select id="regc" onchange="showRegister(this.value)">${rows.map(o =>
+        `<option value="${o.offering_id}">${esc(o.course_code)} - ${esc(o.course_title)} (${o.students} students)</option>`).join("")}</select>
+        <div id="regout" style="margin-top:10px"></div></div>`
+    : `<p class="panel">No courses have been assigned to you yet.</p>`) + `<div id="pastbox"></div>`;
+  if (rows.length) showRegister(rows[0].offering_id);
+  loadPastLectures();
+}
+async function showRegister(oid) {
+  const out = $("regout"); if (!out || !oid) return;
+  const rows = (await sb.rpc("offering_register", { p_offering: oid })).data || [];
+  const counts = { UTME: 0, "Direct Entry": 0, "Carry-over": 0 };
+  rows.forEach(x => { counts[x.route] = (counts[x.route] || 0) + 1; });
+  const held = rows.length ? rows[0].lectures_held : 0;
+  out.innerHTML = `<div style="text-align:center;font-size:11px;margin-bottom:8px"><b>${INSTITUTION[0]}</b><br>${INSTITUTION[1]}</div>
+    <p class="muted">Students: ${rows.length} (UTME ${counts.UTME}, Direct Entry ${counts["Direct Entry"]}, Carry-over ${counts["Carry-over"]}). Lectures held: ${held}. Required: 70%.</p>
+    ${rows.length ? `<div class="wrap" id="regprint"><table><tr><th>S/N</th><th>Name</th><th>Matric number</th><th>Department</th><th>Route</th><th>Held</th><th>Attended</th><th>%</th></tr>${rows.map((x, i) =>
+      `<tr><td>${i + 1}</td><td>${esc(x.full_name)}</td><td>${esc(x.login_id)}</td><td>${esc(x.department || "")}</td><td>${esc(x.route)}</td>
+       <td style="text-align:center">${x.lectures_held}</td><td style="text-align:center">${x.attended}</td>
+       <td style="text-align:center">${x.percentage}%</td></tr>`).join("")}</table></div>` : `<p class="muted">No students are on this course yet.</p>`}
+    <div class="actions noprint"><button onclick="window.print()">Print or save as PDF</button></div>`;
+}
+
+/* One lecture for a shared course: every class that takes it gets its own 4-digit code */
+async function loadOfferingStart() {
+  const box = $("sec-courses"); if (!box) return;
+  const rows = (await sb.rpc("lecturer_offerings")).data || [];
+  const html = `<div class="panel" id="offer-start"><strong>Start a lecture for a shared course</strong>
+    <p class="muted">One press opens the lecture in every class that takes the course. Each class gets its own 4-digit code. Announce each class its own code.</p>
+    ${rows.length ? `<div class="wrap"><table><tr><th>Course</th><th>Students</th><th></th></tr>${rows.map(o =>
+      `<tr><td>${esc(o.course_code)} ${esc(o.course_title)}</td><td>${o.students}</td>
+       <td><button class="primary" onclick="startOfferingLecture('${o.offering_id}')">Start lecture</button></td></tr>`).join("")}</table></div>`
+      : `<p class="muted">No shared courses are assigned to you yet.</p>`}
+    <p id="offer-start-m" role="status"></p></div>`;
+  const old = document.getElementById("offer-start"); if (old) old.remove();
+  box.insertAdjacentHTML("afterbegin", html);
+}
+async function startOfferingLecture(oid) {
+  const label = prompt("Name of this lecture (optional):", "") || "";
+  const r = await sb.rpc("start_offering_lecture", { p_offering: oid, p_label: label });
+  const out = $("offer-start-m");
+  if (r.error) { out.className = "err"; out.textContent = r.error.message; return; }
+  const rows = r.data || [];
+  const made = rows.filter(x => x.started).length;
+  out.className = "ok";
+  out.textContent = made + " class lecture(s) opened. " + rows.map(x => x.class_label + ": " + x.note).join(" | ");
+  startSessions();
 }
 
 /* ---------- Start ---------- */
