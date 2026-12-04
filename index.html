@@ -1411,8 +1411,7 @@ async function loadStaffCourses() {
   window._myCourses = data || []; window._myCourseIds = window._myCourses.map(c => c.id);
   const cos = c => c.class_profiles ? `${esc(c.class_profiles.programme)}, ${c.class_profiles.level} Level, ${esc(c.class_profiles.session)}, ${semLabel(c.class_profiles.semester)}` : "";
   $("sec-courses").innerHTML = `<h2 style="margin-top:8px">My courses</h2>` + (error ? `<p class="err">${esc(error.message)}</p>`
-    : window._myCourses.length ? `<div class="panel wrap"><table><tr><th>Code</th><th>Title</th><th>Department</th><th>Status</th></tr>${window._myCourses.map(c =>
-        `<tr><td>${esc(c.course_code)}</td><td>${esc(c.course_title)}</td><td>${cos(c)}</td><td>${c.lecturer_flagged_at ? '<span class="flag">Flagged</span>' : "Assigned"} <button onclick="startLecture('${c.id}')">Start lecture</button> ${c.class_profiles && c.class_profiles.level === 100 ? `<button onclick="openCoordinator('${c.id}')">Coordinator</button>` : ""}<div id="co-${c.id}"></div></td></tr>`).join("")}</table></div>`
+    : window._myCourses.length ? ""
     : `<p class="panel">No courses have been assigned to you yet. The HOC/CG of the class assigns them.</p>`);
   drawStaffCreate(); loadRegisters(); startSessions(); loadCourseEditor(); loadOfferingStart();
 }
