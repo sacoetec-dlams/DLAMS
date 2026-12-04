@@ -337,17 +337,22 @@ async function saveMe() {
 }
 
 async function loadExtras() {
-  const box = $("xopts"), { data, error } = await sb.rpc("extra_course_options");
+  const box = $("xopts");
+  const { data, error } = await sb.rpc("student_extra_offerings");
   if (error) { box.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
-  box.innerHTML = (data && data.length) ? `<div class="wrap" style="margin-top:8px"><table><tr><th>Level</th><th>Code</th><th>Title</th><th>Lecturer</th><th></th></tr>${data.map(c =>
-    `<tr><td>${c.level}</td><td>${esc(c.course_code)}</td><td>${esc(c.course_title)}</td><td>${esc(c.lecturer_name)}</td>
-     <td><button class="primary" onclick="addExtra('${c.course_id}')">Add</button></td></tr>`).join("")}</table></div>`
-    : `<p class="muted">There are no lower-level courses available to add right now.</p>`;
+  const rows = data || [];
+  const isDE = (me && me.prof && me.prof.admission_route === "direct_entry");
+  box.innerHTML = rows.length ? `<div class="wrap" style="margin-top:8px"><table><tr><th>Level</th><th>Code</th><th>Title</th><th>Set by</th><th>${isDE ? "Required or carry-over?" : ""}</th></tr>${rows.map(c =>
+    `<tr><td>${c.level}</td><td>${esc(c.course_code)}</td><td>${esc(c.course_title)}</td><td>${esc(c.owner_dept)}</td>
+     <td style="white-space:nowrap">${isDE
+       ? `<button class="primary" onclick="addExtra('${c.offering_id}','required')">Required</button> <button onclick="addExtra('${c.offering_id}','carryover')">Carry-over</button>`
+       : `<button class="primary" onclick="addExtra('${c.offering_id}','carryover')">Add as carry-over</button>`}</td></tr>`).join("")}</table></div>`
+    : `<p class="muted">There are no courses available to add right now.</p>`;
 }
-async function addExtra(id) {
-  const { error } = await sb.rpc("add_extra_course", { p_course: id });
+async function addExtra(id, as) {
+  const { data, error } = await sb.rpc("student_add_extra_offering", { p_offering: id, p_as: as });
   if (error) { $("xopts").insertAdjacentHTML("afterbegin", `<p class="err">${esc(error.message)}</p>`); return; }
-  flash = "Extra course added."; renderStudent();
+  flash = data; renderStudent();
 }
 async function dropExtra(id) {
   if (!confirm("Remove this extra course from your list?")) return;
@@ -457,6 +462,9 @@ async function saveLines() {
 async function loadSaved() {
   const { data } = await sb.from("courses").select("*").eq("class_profile_id", me.hoc.class_profile_id).order("course_code");
   saved = data || [];
+  await loadLinkedCourses();           /* Courses in your class: the courses the class is linked to */
+  drawCreate(); drawPrint();
+  return;
   const m = isMain();
   drawCreate(); drawPrint();
   if (!saved.length) { $("saved").innerHTML = `<p class="panel">No courses added yet. Use the form above.</p>`; return; }
@@ -3712,6 +3720,18 @@ async function startOfferingLecture(oid) {
   out.className = "ok";
   out.textContent = made + " class lecture(s) opened. " + rows.map(x => x.class_label + ": " + x.note).join(" | ");
   startSessions();
+}
+
+/* Courses in your class: the shared courses this class is linked to (read-only) */
+async function loadLinkedCourses() {
+  const box = $("saved"); if (!box || !me.hoc) return;
+  const r = await sb.rpc("hoc_class_courses", { p_class: me.hoc.class_profile_id });
+  if (r.error) { box.innerHTML = `<p class="err">${esc(r.error.message)}</p>`; return; }
+  const rows = r.data || [];
+  box.innerHTML = rows.length ? `<div class="panel wrap"><table><tr><th>Code</th><th>Title</th><th>Owning department</th><th>Lecturer</th><th>Students in your class</th><th>Carry-over</th></tr>${rows.map(c =>
+    `<tr><td>${esc(c.course_code)}</td><td>${esc(c.course_title)}</td><td>${esc(c.owner_dept)}</td><td>${esc(c.lecturer_name)}</td>
+     <td>${c.students_in_class}</td><td>${c.carryover_in_class}</td></tr>`).join("")}</table></div>`
+    : `<p class="panel">No courses are linked to your class yet.</p>`;
 }
 
 /* ---------- Start ---------- */
