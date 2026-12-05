@@ -177,7 +177,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 // Same rule as the database: lower-case, runs of symbols become "-", then @dlams.app
 const loginEmail = s => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "@dlams.app";
-const MODES = { degree: "Degree" };
+const MODES = { degree: "Degree", nce: "NCE (200 and 300 Level)", dual_mandate: "Dual Mandate (100 Level)" };
 const ROUTES = { utme: "UTME", direct_entry: "Direct Entry" };
 const AUDS = { all: "Everyone", utme: "UTME only", direct_entry: "Direct Entry only" };
 const modeLine = p => (MODES[p.study_mode] || "") + " - " + (ROUTES[p.admission_route] || "");
@@ -525,7 +525,7 @@ async function removeCourse(id) {
 async function renderRegister(msg) {
   const [sc, dp, se] = await Promise.all([
     sb.from("schools").select("id,name").order("name"),
-    sb.rpc("signup_departments"),
+    sb.rpc("signup_departments_for", { p_programme: "degree" }),
     sb.from("academic_sessions").select("label").order("label", { ascending: false })]);
   const R = window._reg = { schools: sc.data || [], depts: dp.data || [], sessions: (se.data || []).map(x => x.label), sel: {} };
   R.sel.school = (R.schools[0] || {}).id || ""; R.sel.sess = R.sessions[0] || ""; R.sel.level = 200; R.sel.sem = "first";
@@ -542,7 +542,7 @@ async function renderRegister(msg) {
       <label for="rlevel">Level</label><select id="rlevel" onchange="regPick('level', this.value)"></select>
       <label for="rsem">Semester</label><select id="rsem" onchange="regPick('sem', this.value)"></select>
       <label for="rmode">Study mode</label>
-      <select id="rmode">${Object.entries(MODES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+      <select id="rmode" onchange="regModeChanged()">${Object.entries(MODES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
       <label for="rroute">How you were admitted</label>
       <select id="rroute">${Object.entries(ROUTES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
       <label for="rpw">Choose a password</label><input id="rpw" type="password" autocomplete="new-password" required>
@@ -933,7 +933,7 @@ function drawCreate() {
 async function loadSessions() {
   const since = new Date(Date.now() - 2 * 864e5).toISOString();
   const { data } = await sb.from("sessions").select("*, courses(course_code,course_title,study_mode)")
-    .in(me.hoc ? "class_profile_id" : "course_id", me.hoc ? [me.hoc.class_profile_id] : (window._myCourseIds || [])).in("status", ["inactive", "active", "paused", "stopped"])
+    .in(me.hoc ? "class_profile_id" : "id", me.hoc ? [me.hoc.class_profile_id] : await lecturerSessionIds()).in("status", ["inactive", "active", "paused", "stopped"])
     .gte("created_at", since).order("created_at", { ascending: false });
   sessions = data || [];
   const live = sessions.filter(s => s.status !== "inactive"), ids = live.map(s => s.id);
@@ -2127,7 +2127,17 @@ function admOverview(m) {
     ${card(unread, "Unread messages", "msg")}</div>
     <p class="muted" style="margin-top:12px">Choose a section on the left. Nothing opens until you choose it.</p>`;
 }
-function admSchools(m) {
+/* Schools & departments page: the three programme tiles appear first, then the schools and departments */
+async function admSchools(m) {
+  const box = document.createElement("div"); box.id = "prog-tiles";
+  m.innerHTML = "";
+  m.appendChild(box);
+  await admProgrammes(box);
+  const rest = document.createElement("div");
+  m.appendChild(rest);
+  admSchoolsBase(rest);
+}
+function admSchoolsBase(m) {
   const A = window._adm;
   const missing = t => `<span style="color:var(--bad);font-weight:600">${t}</span>`;
   const addSchool = A.schools.length < 5
@@ -3745,6 +3755,51 @@ async function removeCourseNow(oid) {
   flashMsg(r.error ? r.error.message : r.data, 8000);
   await loadLinkedCourses();
   loadHocAddList();
+}
+
+/* The lecturer's lecture ids, through the shared courses they teach */
+async function lecturerSessionIds() {
+  const r = await sb.rpc("lecturer_session_ids");
+  const ids = (r.data || []).map(x => (typeof x === "string" ? x : Object.values(x)[0]));
+  return ids.length ? ids : ["00000000-0000-0000-0000-000000000000"];
+}
+
+/* ---------- Programme tiles (Degree, NCE, Dual Mandate) ---------- */
+async function admProgrammes(m) {
+  const r = await sb.rpc("get_programmes");
+  const tiles = r.data || [];
+  m.innerHTML = `<h2 style="margin-top:8px">Programmes</h2>
+    <p class="muted">Choose a programme. Each one has its own departments. A student's study mode at registration decides which programme they belong to.</p>
+    <div class="fields">${tiles.map(t => `<div class="panel" style="cursor:pointer" onclick="admProgramme('${t.code}')">
+      <strong>${esc(t.name)}</strong><div class="muted">${t.departments} department(s)</div>
+      <div style="margin-top:8px"><button class="primary">Open ${esc(t.name)}</button></div></div>`).join("")}</div>`;
+}
+async function admProgramme(code) {
+  const m = document.getElementById("prog-tiles");
+  if (!m) return;
+  const r = await sb.rpc("programme_departments_list", { p_programme: code });
+  const rows = r.data || [];
+  const name = ((await sb.rpc("get_programmes")).data || []).find(t => t.code === code);
+  m.innerHTML = `<h2 style="margin-top:8px">${esc(name ? name.name : code)}</h2>
+    <p><button onclick="admProgrammes(document.getElementById('prog-tiles'))">Back to programmes</button></p>
+    <div class="panel"><p class="muted">Tick each department that belongs to this programme. Students who choose this programme at registration see only these departments.</p>
+      <div class="wrap"><table><tr><th>Belongs here</th><th>School</th><th>Department</th></tr>${rows.map(x =>
+        `<tr><td><input type="checkbox" ${x.in_programme ? "checked" : ""} onchange="setProgrammeDept('${code}','${x.dept_id}', this.checked)"></td>
+         <td>${esc(x.school_name)}</td><td>${esc(x.dept_name)}</td></tr>`).join("")}</table></div>
+      <p id="pg-m" role="status"></p></div>`;
+}
+async function setProgrammeDept(code, did, on) {
+  const r = await sb.rpc("set_programme_department", { p_programme: code, p_dept: did, p_on: on });
+  $("pg-m").className = r.error ? "err" : "ok";
+  $("pg-m").textContent = r.error ? r.error.message : r.data;
+}
+async function regModeChanged() {
+  const R = window._reg; if (!R) return;
+  const mode = $("rmode").value;
+  const dp = await sb.rpc("signup_departments_for", { p_programme: mode });
+  R.depts = dp.data || [];
+  R.sel.school = ""; R.sel.dept = "";
+  regPick("school", (R.schools[0] || {}).id || "");
 }
 
 /* ---------- Start ---------- */
