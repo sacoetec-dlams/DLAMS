@@ -959,6 +959,7 @@ function ctlHtml(s) {
   const iShared = (s.shared_with || []).includes(me.prof.id);
   if (!isMain() && !iShared) return `<p class="muted">Only the HOC/CG runs the QR code.</p>`;
   if (!isMain()) {
+    if (st === "active" && s.session_kind === "general") return `<p class="classcode">Class code for your class: <strong>${esc(s.class_code || "-")}</strong> <span class="muted">Students type this code in the app. No QR for general courses.</span></p>`;
     if (st === "active") return `<div class="qr">${qrImg(s.qr_token)}</div><p class="classcode">Class code: <strong>${esc(s.class_code || "-")}</strong></p>
       <p class="muted">Shared with you. You can pause the QR; the HOC/CG or lecturer stops or ends it.</p>
       <div class="actions"><button onclick="act('pause_session','${id}')">Pause</button></div>`;
@@ -969,6 +970,7 @@ function ctlHtml(s) {
     <label for="m${id}">Minutes the QR stays open</label><input id="m${id}" type="number" min="1" max="240" value="15">
     <label for="rad${id}">Classroom radius in metres (300 is safer for a large hall)</label><input id="rad${id}" type="number" min="20" max="1000" value="300">
     <div class="actions"><button class="primary" onclick="activate('${id}')">Activate QR</button><button onclick="cancelSession('${id}')">Cancel session</button></div>`;
+  if (st === "active" && s.session_kind === "general") return `<p class="classcode">Class code for your class: <strong>${esc(s.class_code || "-")}</strong> <span class="muted">Students type this code in the app. No QR for general courses.</span></p>`;
   if (st === "active") return `<div class="qr">${qrImg(s.qr_token)}</div><p class="classcode">Class code: <strong>${esc(s.class_code || "-")}</strong> <span class="muted">Students can type this in the app inside the room.</span></p>
     <p>Time left: <strong id="t${id}"></strong></p><p class="muted">Screenshots are not allowed. Students scan this with their phone camera.</p>
     <div class="actions"><button class="primary" onclick="recentre('${id}')">Set the fence to my position</button><button onclick="act('pause_session','${id}')">Pause</button><button onclick="act('stop_session','${id}')">Stop</button><button class="danger" onclick="terminate('${id}')">Terminate</button></div>`;
