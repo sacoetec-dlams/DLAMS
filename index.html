@@ -3817,5 +3817,27 @@ async function regModeChanged() {
   }
 })();
 </script>
+
+<!-- Upgrade notice (a message only; nothing else in v1 changes) -->
+<script>
+(function () {
+  var V2_ADDRESS = "https://dlams-v2.sacoetec.workers.dev"; // the new DLAMS v2 address
+  var MSG = "DLAMS is being upgraded to a new version, DLAMS v2, at " + V2_ADDRESS + ". " +
+    "Please sign in there with your matric number (or DLAMS ID) and the temporary password your HOC/CG gives you. " +
+    "Your current sign-in still works here for now. Do not share your password. For help, contact your HOC/CG.";
+  function addBanner() {
+    if (document.getElementById("v2-notice")) return;
+    var b = document.createElement("div");
+    b.id = "v2-notice";
+    b.setAttribute("role", "status");
+    b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:9999;background:#fbf7ec;color:#17302a;" +
+      "border-bottom:3px solid #e4ae51;padding:10px 14px;font:14px Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)";
+    b.textContent = MSG;
+    document.body.appendChild(b);
+  }
+  if (document.body) addBanner(); else document.addEventListener("DOMContentLoaded", addBanner);
+})();
+</script>
+
 </body>
 </html>
